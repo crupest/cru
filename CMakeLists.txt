@@ -1,29 +1,43 @@
 cmake_minimum_required(VERSION 3.21)
 
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(_cru_is_top_level_project OFF)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+	set(_cru_is_top_level_project ON)
+endif()
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_EXTENSIONS OFF)
+if(_cru_is_top_level_project)
+	set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "Generate compile_commands.json")
+endif()
 
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/output)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/output)
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/output)
-
-set(CRU_VCPKG_ROOT "${CMAKE_SOURCE_DIR}/vcpkg" CACHE PATH "Path to vcpkg root directory")
-
-# We only use vcpkg on Windows. For other platforms, we use the ones from system package manager.
-if(WIN32)
+# Only use vcpkg when all conditions below are met:
+# 1. On Windows. For other platforms, we use the ones from system package manager.
+# 2. cru is the top level project. Because toolchain setting does not work for
+# subprojects. And in such case, the top level project should set the toolchain
+# file for vcpkg.
+# 3. No other toolchain file is set by the user.
+if(WIN32 AND _cru_is_top_level_project)
+	set(CRU_VCPKG_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg" CACHE PATH "Path to vcpkg root directory")
 	set(CRU_VCPKG_TOOLCHAIN_FILE "${CRU_VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake")
-	if(EXISTS "${CRU_VCPKG_TOOLCHAIN_FILE}")
-		set(CMAKE_TOOLCHAIN_FILE "${CRU_VCPKG_TOOLCHAIN_FILE}" CACHE STRING "Vcpkg toolchain file")
-	else()
+	if(DEFINED CMAKE_TOOLCHAIN_FILE AND NOT "${CMAKE_TOOLCHAIN_FILE}" STREQUAL "${CRU_VCPKG_TOOLCHAIN_FILE}")
+		message(STATUS "Using user-defined CMAKE_TOOLCHAIN_FILE: ${CMAKE_TOOLCHAIN_FILE}. vcpkg setup skipped.")
+	elseif(NOT EXISTS "${CRU_VCPKG_TOOLCHAIN_FILE}")
 		message(WARNING "vcpkg toolchain file not found at ${CRU_VCPKG_TOOLCHAIN_FILE}. "
 			"Please set CRU_VCPKG_ROOT to the correct path. "
 			"Otherwise, necessary dependencies may not be found.")
+	else()
+		set(CMAKE_TOOLCHAIN_FILE "${CRU_VCPKG_TOOLCHAIN_FILE}" CACHE STRING "Vcpkg toolchain file")
+		message(STATUS "Using vcpkg toolchain file: ${CRU_VCPKG_TOOLCHAIN_FILE}")
 	endif()
 endif()
 
 project(cru)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/output/$<CONFIG>)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/output/$<CONFIG>)
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/output/$<CONFIG>)
 
 option(CRU_ASAN "Build this target with AddressSanitizer" OFF)
 option(CRU_BUILD_CAIRO_ON_WINDOWS "Build cairo graphics target on Windows" OFF)
@@ -41,6 +55,7 @@ if(CRU_ASAN)
 	endif()
 endif()
 
+# TODO: Logic for being subproject.
 if (APPLE)
 	set(CRU_HOMEBREW_PREFIX "" CACHE PATH "Homebrew prefix for macOS dependencies")
 	if (NOT CRU_HOMEBREW_PREFIX)
@@ -103,7 +118,7 @@ if(EMSCRIPTEN)
 	list(JOIN CLANGD_FLAGS_TO_ADD ", " CLANGD_FLAGS_TO_ADD)
 endif()
 
-configure_file("${PROJECT_SOURCE_DIR}/scripts/clangd.in" "${CMAKE_BINARY_DIR}/clangd")
+configure_file("${PROJECT_SOURCE_DIR}/scripts/clangd.in" "${PROJECT_BINARY_DIR}/clangd")
 
 function(cru_process_dir dir)
 	get_property(targets DIRECTORY "${dir}" PROPERTY BUILDSYSTEM_TARGETS)

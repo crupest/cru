@@ -18,6 +18,7 @@ add_library(CruBase
 	log/Logger.cpp
 	log/StdioLogWriter.cpp
 )
+target_compile_features(CruBase PUBLIC cxx_std_23)
 target_compile_definitions(CruBase PRIVATE CRU_BASE_EXPORT_API)
 target_include_directories(CruBase PUBLIC ${CRU_INCLUDE_DIR})
 target_compile_definitions(CruBase PUBLIC $<$<CONFIG:Debug>:CRU_DEBUG>)
