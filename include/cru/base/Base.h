@@ -19,6 +19,14 @@
 
 #define CRU_UNUSED(entity) static_cast<void>(entity);
 
+#ifdef _MSC_VER
+#define CRU_ALWAYS_INLINE __forceinline
+#elif defined(__GNUC__) || defined(__clang__)
+#define CRU_ALWAYS_INLINE inline __attribute__((always_inline))
+#else
+#define CRU_ALWAYS_INLINE inline
+#endif
+
 #define CRU_DEFAULT_COPY(classname)      \
   classname(const classname&) = default; \
   classname& operator=(const classname&) = default;

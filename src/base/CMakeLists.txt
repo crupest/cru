@@ -6,6 +6,7 @@ add_library(CruBase
 	SubProcess.cpp
 	Toml.cpp
 	Xml.cpp
+	concurrent/Rcu.cpp
 	datamodel/DataType.cpp
 	datamodel/DataTypeRegistry.cpp
 	io/AutoReadStream.cpp

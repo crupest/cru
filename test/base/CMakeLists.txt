@@ -10,6 +10,7 @@ add_executable(CruBaseTest
 	SubProcessTest.cpp
 	TimerTest.cpp
 	TomlTest.cpp
+	concurrent/RcuTest.cpp
 	datamodel/DataTypeTest.cpp
 	datamodel/DataValidatorTest.cpp
 	io/AutoReadStreamTest.cpp

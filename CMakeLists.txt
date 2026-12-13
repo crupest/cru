@@ -1,3 +1,5 @@
+# spellchecker: ignore RELWITHDEBINFO fsanitize
+
 cmake_minimum_required(VERSION 3.21)
 
 set(_cru_is_top_level_project OFF)
@@ -41,6 +43,18 @@ set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/output/$<CONFIG>)
 
 option(CRU_ASAN "Build this target with AddressSanitizer" OFF)
 option(CRU_BUILD_CAIRO_ON_WINDOWS "Build cairo graphics target on Windows" OFF)
+option(CRU_MSVC_RELWITHDEBINFO_USE_OB2 "Use /Ob2 for RelWithDebInfo on MSVC" ${PROJECT_IS_TOP_LEVEL})
+
+if(CRU_MSVC_RELWITHDEBINFO_USE_OB2 AND MSVC)
+	# CMake defaults RelWithDebInfo to /Ob1, which leaves the small helpers in
+	# <atomic> and similar headers out of line. That roughly doubles the cost of
+	# hot paths such as the RCU read path, so inline like Release does while
+	# keeping the debug info. Replace the flag instead of appending one, which
+	# would make every compile emit D9025.
+	string(REPLACE "/Ob1" "/Ob2" CMAKE_CXX_FLAGS_RELWITHDEBINFO
+		"${CMAKE_CXX_FLAGS_RELWITHDEBINFO}")
+endif()
+
 
 if(CRU_ASAN)
 	if(MSVC)
