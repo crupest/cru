@@ -27,6 +27,12 @@
 #define CRU_ALWAYS_INLINE inline
 #endif
 
+#ifdef _MSC_VER
+#define CRU_NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
+#else
+#define CRU_NO_UNIQUE_ADDRESS [[no_unique_address]]
+#endif
+
 #define CRU_DEFAULT_COPY(classname)      \
   classname(const classname&) = default; \
   classname& operator=(const classname&) = default;

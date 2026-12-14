@@ -3,7 +3,6 @@
 #include "cru/base/log/StdioLogWriter.h"
 
 #include <algorithm>
-#include <chrono>
 #include <condition_variable>
 #include <cstdlib>
 #include <ctime>
@@ -190,17 +189,5 @@ void AsynchronousLogger::LogThreadRun() {
 
     if (stop) return;
   }
-}
-
-Guard MeasureTimeAndLog(std::string_view tag, std::string_view name) {
-  CruLogDebug(std::string(tag), "Start measure {}.", name);
-  auto start = std::chrono::high_resolution_clock::now();
-
-  return Guard([tag = std::string(tag), name = std::string(name), start] {
-    auto end = std::chrono::high_resolution_clock::now();
-    auto duration =
-        std::chrono::duration_cast<std::chrono::microseconds>(end - start);
-    CruLogDebug(tag, "End measure {}, time {} us.", name, duration.count());
-  });
 }
 }  // namespace cru::log

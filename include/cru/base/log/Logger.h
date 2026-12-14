@@ -2,6 +2,7 @@
 #include "../Base.h"
 #include "../Guard.h"
 
+#include <chrono>
 #include <condition_variable>
 #include <format>
 #include <list>
@@ -116,9 +117,6 @@ class CRU_BASE_API AsynchronousLogger : public Object,
   bool log_stop_;
   std::thread log_thread_;
 };
-
-CRU_BASE_API Guard MeasureTimeAndLog(std::string_view tag,
-                                     std::string_view name);
 }  // namespace cru::log
 
 #define CRU_DEFINE_LOG_FUNC(level)                                             \
@@ -136,3 +134,17 @@ CRU_DEFINE_LOG_FUNC(Warn)
 CRU_DEFINE_LOG_FUNC(Error)
 
 #undef CRU_DEFINE_LOG_FUNC
+
+namespace cru::log {
+inline auto MeasureTimeAndLog(std::string_view tag, std::string_view name) {
+  CruLogDebug(std::string(tag), "Start measure {}.", name);
+  auto start = std::chrono::high_resolution_clock::now();
+
+  return Guard([tag = std::string(tag), name = std::string(name), start] {
+    auto end = std::chrono::high_resolution_clock::now();
+    auto duration =
+        std::chrono::duration_cast<std::chrono::microseconds>(end - start);
+    CruLogDebug(tag, "End measure {}, time {} us.", name, duration.count());
+  });
+}
+}  // namespace cru::log

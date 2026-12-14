@@ -41,15 +41,31 @@ class CRU_PLATFORM_GUI_API DeleteLaterPool : public Object {
  */
 struct CRU_PLATFORM_GUI_API IUiApplication : public virtual IPlatformResource {
  public:
+  /**
+   * User must correctly nest objects of this class and not interleave the
+   * construction and destruction of them.
+   */
   class CRU_PLATFORM_GUI_API ScopedRegistration {
    public:
     explicit ScopedRegistration(IUiApplication* application);
     explicit ScopedRegistration(IUiApplication& application);
 
+    CRU_DELETE_COPY(ScopedRegistration)
+
+    ScopedRegistration(ScopedRegistration&& other) noexcept;
+    ScopedRegistration& operator=(ScopedRegistration&& other) noexcept;
+
+    ~ScopedRegistration();
+
    private:
+    void Restore();
+
+   private:
+    std::optional<IUiApplication*> previous_;
+    /**
+     * Just for debug.
+     */
     IUiApplication* application_;
-    IUiApplication* previous_;
-    Guard guard_;
   };
 
   /**

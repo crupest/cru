@@ -1,6 +1,7 @@
 #include "cru/platform/gui/UiApplication.h"
 #include "cru/base/Base.h"
 
+#include <cassert>
 #include <mutex>
 #include <thread>
 #include <unordered_map>
@@ -65,17 +66,39 @@ InstanceRegistry& GetInstanceRegistry() {
 
 IUiApplication::ScopedRegistration::ScopedRegistration(
     IUiApplication* application)
-    : application_(application), previous_(GetInstance()), guard_([this] {
-        if (GetInstance() == application_) {
-          SetInstance(previous_);
-        }
-      }) {
+    : previous_(GetInstance()), application_(application) {
   SetInstance(application);
 }
 
 IUiApplication::ScopedRegistration::ScopedRegistration(
     IUiApplication& application)
     : ScopedRegistration(&application) {}
+
+IUiApplication::ScopedRegistration::ScopedRegistration(
+    ScopedRegistration&& other) noexcept
+    : previous_(other.previous_), application_(other.application_) {
+  other.previous_.reset();
+}
+
+auto IUiApplication::ScopedRegistration::operator=(
+    ScopedRegistration&& other) noexcept -> ScopedRegistration& {
+  if (this != &other) {
+    Restore();
+    previous_ = other.previous_;
+    other.previous_.reset();
+    application_ = other.application_;
+  }
+  return *this;
+}
+
+IUiApplication::ScopedRegistration::~ScopedRegistration() { Restore(); }
+
+void IUiApplication::ScopedRegistration::Restore() {
+  if (previous_) {
+    assert(GetInstance() == application_);
+    SetInstance(*previous_);
+  }
+}
 
 IUiApplication* IUiApplication::GetInstance() { return instance; }
 

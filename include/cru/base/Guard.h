@@ -5,19 +5,61 @@
 #include <cstdlib>
 #include <functional>
 #include <optional>
+#include <type_traits>
 
 namespace cru {
+template <typename F>
+  requires(std::invocable<F&> && std::is_nothrow_move_constructible_v<F>)
 struct Guard {
-  using ExitFunc = std::function<void()>;
+  using ExitFunc = F;
 
   Guard() = default;
-  explicit Guard(const ExitFunc& f) : on_exit(f) {}
-  explicit Guard(ExitFunc&& f) : on_exit(std::move(f)) {}
+  explicit Guard(const F& f)
+    requires(std::is_copy_constructible_v<F>)
+      : on_exit(f) {}
+  explicit Guard(F&& f) : on_exit(std::move(f)) {}
 
   CRU_DELETE_COPY(Guard)
 
-  Guard(Guard&& other) { on_exit.swap(other.on_exit); }
-  Guard& operator=(Guard&& other) {
+  Guard(Guard&& other) noexcept : on_exit(std::move(other.on_exit)) {
+    other.on_exit.reset();
+  }
+
+  Guard& operator=(Guard&& other) noexcept {
+    if (this != &other) {
+      // Lambdas have no assignment operator, so the optional cannot be assigned
+      // either: destroy and rebuild in place.
+      on_exit.reset();
+      if (other.on_exit) {
+        on_exit.emplace(std::move(*other.on_exit));
+        other.on_exit.reset();
+      }
+    }
+    return *this;
+  }
+
+  ~Guard() {
+    if (on_exit) {
+      (*on_exit)();
+    }
+  }
+
+  void Drop() { on_exit.reset(); }
+
+  std::optional<F> on_exit;
+};
+
+struct AnyGuard {
+  using ExitFunc = std::function<void()>;
+
+  AnyGuard() = default;
+  explicit AnyGuard(const ExitFunc& f) : on_exit(f) {}
+  explicit AnyGuard(ExitFunc&& f) : on_exit(std::move(f)) {}
+
+  CRU_DELETE_COPY(AnyGuard)
+
+  AnyGuard(AnyGuard&& other) { on_exit.swap(other.on_exit); }
+  AnyGuard& operator=(AnyGuard&& other) {
     if (this != &other) {
       on_exit = std::move(other.on_exit);
       // According to std, moved function is in a valid but unspecified state,
@@ -28,7 +70,7 @@ struct Guard {
     return *this;
   }
 
-  ~Guard() {
+  ~AnyGuard() {
     if (on_exit) {
       on_exit();
     }

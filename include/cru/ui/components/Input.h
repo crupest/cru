@@ -220,7 +220,7 @@ class Input : public Component {
     }
   }
 
-  Guard StartInternalUpdate() {
+  auto StartInternalUpdate() {
     in_internal_update_ = true;
     return Guard([this] { in_internal_update_ = false; });
   }
