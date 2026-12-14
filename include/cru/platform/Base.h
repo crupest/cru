@@ -4,6 +4,7 @@
 
 #include <string>
 
+#include <concepts>
 #include <optional>
 #include <string_view>
 
@@ -16,7 +17,6 @@
 #else
 #define CRU_PLATFORM_API
 #endif
-
 
 namespace cru::platform {
 struct CRU_PLATFORM_API IPlatformResource : virtual Interface {
@@ -87,7 +87,7 @@ template <typename TTarget, typename TSource>
 std::shared_ptr<TTarget> CheckPlatform(const std::shared_ptr<TSource>& resource,
                                        std::string target_platform) {
   if (resource == nullptr) return nullptr;
-  static_assert(std::is_base_of_v<IPlatformResource, TSource>,
+  static_assert(std::derived_from<TSource, IPlatformResource>,
                 "TSource must be a subclass of IPlatformResource.");
   const auto result = std::dynamic_pointer_cast<TTarget>(resource);
   if (result == nullptr) {

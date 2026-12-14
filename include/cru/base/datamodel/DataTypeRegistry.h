@@ -4,6 +4,7 @@
 #include "../ClonePtr.h"
 #include "DataType.h"
 
+#include <concepts>
 #include <memory>
 #include <vector>
 
@@ -38,9 +39,8 @@ class CRU_BASE_API DataTypeRegistry : public Object {
   }
 
   template <typename T, typename DT = DataTypeBase<T>>
-  DT* GetDataType()
-    requires(std::is_base_of_v<DataTypeBase<T>, DT>)
-  {
+    requires(std::derived_from<DT, DataTypeBase<T>>)
+  DT* GetDataType() {
     for (auto* data_type : data_type_list_) {
       auto* typed = dynamic_cast<DT*>(data_type);
       if (typed) {
