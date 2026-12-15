@@ -2,6 +2,7 @@ add_executable(CruBaseTest
 	BaseTest.cpp
 	DictionaryTest.cpp
 	EventTest.cpp
+	FunctionTest.cpp
 	GuardTest.cpp
 	JsonTest.cpp
 	PropertyTreeTest.cpp
