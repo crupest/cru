@@ -241,16 +241,4 @@ GLuint SdlOpenGLRenderer::CreateGLProgram() {
 
   return shader_program;
 }
-
-Guard SdlOpenGLRenderer::MakeContextCurrent() {
-  auto old_context = SDL_GL_GetCurrentContext();
-  auto old_window = SDL_GL_GetCurrentWindow();
-
-  CheckSdlReturn(SDL_GL_MakeCurrent(sdl_window_, sdl_gl_context_));
-
-  return Guard([old_context, old_window] {
-    CheckSdlReturn(SDL_GL_MakeCurrent(old_window, old_context));
-  });
-}
-
 }  // namespace cru::platform::gui::sdl

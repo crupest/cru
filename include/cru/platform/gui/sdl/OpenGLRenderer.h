@@ -1,12 +1,12 @@
 #pragma once
 
+#include "Base.h"
 #include "gl.h"
 
 #include <cru/base/Base.h>
 #include <cru/base/Guard.h>
 #include <cru/platform/GraphicsBase.h>
 #include <cru/platform/graphics/Painter.h>
-#include <cru/platform/gui/Base.h>
 
 #include <SDL3/SDL_video.h>
 #include <cairo.h>
@@ -28,7 +28,16 @@ class SdlOpenGLRenderer {
 
  private:
   GLuint CreateGLProgram();
-  Guard MakeContextCurrent();
+  auto MakeContextCurrent() {
+    auto old_context = SDL_GL_GetCurrentContext();
+    auto old_window = SDL_GL_GetCurrentWindow();
+
+    CheckSdlReturn(SDL_GL_MakeCurrent(sdl_window_, sdl_gl_context_));
+
+    return Guard([old_context, old_window] {
+      CheckSdlReturn(SDL_GL_MakeCurrent(old_window, old_context));
+    });
+  }
 
  private:
   SdlWindow* window_;
