@@ -7,6 +7,8 @@ add_library(CruBase
 	Toml.cpp
 	Xml.cpp
 	concurrent/Rcu.cpp
+	concurrent/StopToken.cpp
+	concurrent/Thread.cpp
 	datamodel/DataType.cpp
 	datamodel/DataTypeRegistry.cpp
 	io/AutoReadStream.cpp

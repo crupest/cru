@@ -12,6 +12,8 @@ add_executable(CruBaseTest
 	TimerTest.cpp
 	TomlTest.cpp
 	concurrent/RcuTest.cpp
+	concurrent/StopTokenTest.cpp
+	concurrent/ThreadTest.cpp
 	datamodel/DataTypeTest.cpp
 	datamodel/DataValidatorTest.cpp
 	io/AutoReadStreamTest.cpp
