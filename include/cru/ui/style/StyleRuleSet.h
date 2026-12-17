@@ -45,21 +45,21 @@ class CRU_UI_API StyleRuleSet : public Object, public model::IListChangeNotify {
 
   // Triggered whenever a change happened to this (rule add or remove, parent
   // change ...). Subscribe to this and update style change listeners and style.
-  IEvent<std::nullptr_t>* ChangeEvent() { return &change_event_; }
+  IEvent<>* ChangeEvent() { return &change_event_; }
 
   IEvent<model::ListChange>* ListChangeEvent() override {
     return &list_change_event_;
   }
 
  private:
-  void RaiseChangeEvent() { change_event_.Raise(nullptr); }
+  void RaiseChangeEvent() { change_event_.Raise(); }
   void RaiseChangeEvent(model::ListChange list_change) {
     list_change_event_.Raise(list_change);
-    change_event_.Raise(nullptr);
+    change_event_.Raise();
   }
 
  private:
-  Event<std::nullptr_t> change_event_;
+  Event<> change_event_;
   Event<model::ListChange> list_change_event_;
 
   std::shared_ptr<StyleRuleSet> parent_ = nullptr;

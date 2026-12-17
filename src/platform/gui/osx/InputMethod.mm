@@ -18,12 +18,12 @@ OsxInputMethodContextPrivate::OsxInputMethodContextPrivate(
 OsxInputMethodContextPrivate::~OsxInputMethodContextPrivate() {}
 
 void OsxInputMethodContextPrivate::RaiseCompositionStartEvent() {
-  composition_start_event_.Raise(nullptr);
+  composition_start_event_.Raise();
 }
 void OsxInputMethodContextPrivate::RaiseCompositionEndEvent() {
-  composition_end_event_.Raise(nullptr);
+  composition_end_event_.Raise();
 }
-void OsxInputMethodContextPrivate::RaiseCompositionEvent() { composition_event_.Raise(nullptr); }
+void OsxInputMethodContextPrivate::RaiseCompositionEvent() { composition_event_.Raise(); }
 
 void OsxInputMethodContextPrivate::RaiseTextEvent(std::string text) { text_event_.Raise(text); }
 
@@ -66,15 +66,15 @@ void OsxInputMethodContext::SetCandidateWindowPosition(const Point& point) {
   p_->SetCandidateWindowPosition(point);
 }
 
-IEvent<std::nullptr_t>* OsxInputMethodContext::CompositionStartEvent() {
+IEvent<>* OsxInputMethodContext::CompositionStartEvent() {
   return &p_->composition_start_event_;
 }
 
-IEvent<std::nullptr_t>* OsxInputMethodContext::CompositionEndEvent() {
+IEvent<>* OsxInputMethodContext::CompositionEndEvent() {
   return &p_->composition_end_event_;
 }
 
-IEvent<std::nullptr_t>* OsxInputMethodContext::CompositionEvent() {
+IEvent<>* OsxInputMethodContext::CompositionEvent() {
   return &p_->composition_event_;
 }
 

@@ -145,14 +145,14 @@ DemoWindow::DemoWindow(IUiApplication* application, DemoBrushes* brushes,
       });
 
   input_method_context->CompositionEvent()->AddHandler(
-      [this, update_state](std::nullptr_t) {
+      [this, update_state] {
         auto input_method_context = window_->GetInputMethodContext();
         composition_text_ = input_method_context->GetCompositionText();
         update_state();
       });
 
   input_method_context->CompositionEndEvent()->AddHandler(
-      [this, update_state](std::nullptr_t) {
+      [this, update_state] {
         composition_text_ = {};
         update_state();
       });

@@ -31,7 +31,7 @@ StyleRuleEditor::StyleRuleEditor() {
   body_layout_.SetMargin({10, 0, 0, 0});
 
   remove_button_.ClickEvent()->AddSpyOnlyHandler(
-      [this] { remove_event_.Raise(nullptr); });
+      [this] { remove_event_.Raise(); });
 }
 
 ui::style::StyleRule StyleRuleEditor::GetValue() const {
@@ -49,12 +49,12 @@ void StyleRuleEditor::SetValue(const ui::style::StyleRule& style_rule,
   body_layout_.AddChild(condition_editor_->GetRootControl());
   body_layout_.AddChild(styler_editor_->GetRootControl());
   condition_editor_->ChangeEvent()->AddSpyOnlyHandler(
-      [this] { change_event_.Raise(nullptr); });
+      [this] { change_event_.Raise(); });
   styler_editor_->ChangeEvent()->AddSpyOnlyHandler(
-      [this] { change_event_.Raise(nullptr); });
+      [this] { change_event_.Raise(); });
 
   if (trigger_change) {
-    change_event_.Raise(nullptr);
+    change_event_.Raise();
   }
 }
 }  // namespace cru::theme_builder::components

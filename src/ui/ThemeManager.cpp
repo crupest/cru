@@ -40,7 +40,7 @@ void ThemeManager::PrependThemeResourceDictionary(
   theme_resource_dictionary_list_.insert(
       theme_resource_dictionary_list_.begin(),
       std::move(theme_resource_dictionary));
-  theme_resource_change_event_.Raise(nullptr);
+  theme_resource_change_event_.Raise();
 }
 
 std::string ThemeManager::GetResourceString(std::string_view key) {

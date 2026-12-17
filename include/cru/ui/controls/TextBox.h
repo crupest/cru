@@ -38,7 +38,7 @@ class CRU_UI_API TextBox : public Control,
   std::string_view GetTextView() { return service_->GetTextView(); }
   void SetText(std::string text) { service_->SetText(std::move(text)); }
 
-  IEvent<std::nullptr_t>* TextChangeEvent() {
+  IEvent<>* TextChangeEvent() {
     return service_->TextChangeEvent();
   }
 

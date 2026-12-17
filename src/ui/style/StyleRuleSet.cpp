@@ -68,7 +68,7 @@ void StyleRuleSet::Set(const StyleRuleSet& other, bool set_parent) {
 
   list_change_event_.Raise(model::ListChange::Clear());
   list_change_event_.Raise(model::ListChange::ItemAdd(0, GetSize()));
-  change_event_.Raise(nullptr);
+  change_event_.Raise();
 }
 
 StyleRuleSetBind::StyleRuleSetBind(controls::Control* control,

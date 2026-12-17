@@ -58,15 +58,15 @@ struct IInputMethodContext : virtual IPlatformResource {
   // method to prepare typing.
   virtual void SetCandidateWindowPosition(const Point& point) = 0;
 
-  virtual IEvent<std::nullptr_t>* CompositionStartEvent() = 0;
-  virtual IEvent<std::nullptr_t>* CompositionEndEvent() = 0;
-  virtual IEvent<std::nullptr_t>* CompositionEvent() = 0;
+  virtual IEvent<>* CompositionStartEvent() = 0;
+  virtual IEvent<>* CompositionEndEvent() = 0;
+  virtual IEvent<>* CompositionEvent() = 0;
   virtual IEvent<const std::string&>* TextEvent() = 0;
 };
 }  // namespace cru::platform::gui
 
 #define CRU_DEFINE_CRU_PLATFORM_GUI_I_INPUT_METHOD_OVERRIDE_EVENTS() \
-  CRU_DEFINE_EVENT_OVERRIDE(CompositionStart, std::nullptr_t)        \
-  CRU_DEFINE_EVENT_OVERRIDE(CompositionEnd, std::nullptr_t)          \
-  CRU_DEFINE_EVENT_OVERRIDE(Composition, std::nullptr_t)             \
+  CRU_DEFINE_EVENT_OVERRIDE(CompositionStart)                       \
+  CRU_DEFINE_EVENT_OVERRIDE(CompositionEnd)                         \
+  CRU_DEFINE_EVENT_OVERRIDE(Composition)                            \
   CRU_DEFINE_EVENT_OVERRIDE(Text, const std::string&)

@@ -53,9 +53,9 @@ class OsxInputMethodContextPrivate {
   // On Osx, this is the text lefttop point on screen.
   Point candidate_window_point_;
 
-  Event<std::nullptr_t> composition_start_event_;
-  Event<std::nullptr_t> composition_event_;
-  Event<std::nullptr_t> composition_end_event_;
+  Event<> composition_start_event_;
+  Event<> composition_event_;
+  Event<> composition_end_event_;
   Event<const std::string&> text_event_;
 
   bool is_enabled_ = false;

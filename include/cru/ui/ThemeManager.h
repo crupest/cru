@@ -50,12 +50,12 @@ class CRU_UI_API ThemeManager : public Object {
   std::shared_ptr<style::StyleRuleSet> GetResourceStyleRuleSet(
       std::string_view key);
 
-  IEvent<std::nullptr_t>* ThemeResourceChangeEvent() {
+  IEvent<>* ThemeResourceChangeEvent() {
     return &theme_resource_change_event_;
   }
 
  private:
-  Event<std::nullptr_t> theme_resource_change_event_;
+  Event<> theme_resource_change_event_;
   std::vector<std::unique_ptr<ThemeResourceDictionary>>
       theme_resource_dictionary_list_;
 };

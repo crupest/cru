@@ -20,8 +20,8 @@ class StyleRuleEditor : public ui::components::Component {
   void SetValue(const ui::style::StyleRule& style_rule,
                 bool trigger_change = true);
 
-  IEvent<std::nullptr_t>* ChangeEvent() { return &change_event_; }
-  IEvent<std::nullptr_t>* RemoveEvent() { return &remove_event_; }
+  IEvent<>* ChangeEvent() { return &change_event_; }
+  IEvent<>* RemoveEvent() { return &remove_event_; }
 
  private:
   ui::controls::Container container_;
@@ -33,7 +33,7 @@ class StyleRuleEditor : public ui::components::Component {
   std::unique_ptr<components::conditions::ConditionEditor> condition_editor_;
   std::unique_ptr<components::stylers::StylerEditor> styler_editor_;
 
-  Event<std::nullptr_t> change_event_;
-  Event<std::nullptr_t> remove_event_;
+  Event<> change_event_;
+  Event<> remove_event_;
 };
 }  // namespace cru::theme_builder::components

@@ -59,11 +59,11 @@ class CRU_WIN_GUI_API WinInputMethodContext
 
   void SetCandidateWindowPosition(const Point& point) override;
 
-  IEvent<std::nullptr_t>* CompositionStartEvent() override;
+  IEvent<>* CompositionStartEvent() override;
 
-  IEvent<std::nullptr_t>* CompositionEndEvent() override;
+  IEvent<>* CompositionEndEvent() override;
 
-  IEvent<std::nullptr_t>* CompositionEvent() override;
+  IEvent<>* CompositionEvent() override;
 
   IEvent<const std::string&>* TextEvent() override;
 
@@ -79,9 +79,9 @@ class CRU_WIN_GUI_API WinInputMethodContext
 
   EventHandlerRevokerListGuard event_guard_;
 
-  Event<std::nullptr_t> composition_start_event_;
-  Event<std::nullptr_t> composition_end_event_;
-  Event<std::nullptr_t> composition_event_;
+  Event<> composition_start_event_;
+  Event<> composition_end_event_;
+  Event<> composition_event_;
   Event<const std::string&> text_event_;
 };
 }  // namespace cru::platform::gui::win

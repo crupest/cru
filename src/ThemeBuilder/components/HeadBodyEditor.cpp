@@ -23,7 +23,7 @@ HeadBodyEditor::HeadBodyEditor() {
   head_container_.AddChild(&remove_button_);
 
   remove_button_.ClickEvent()->AddSpyOnlyHandler(
-      [this] { remove_event_.Raise(nullptr); });
+      [this] { remove_event_.Raise(); });
 }
 
 HeadBodyEditor::~HeadBodyEditor() {}

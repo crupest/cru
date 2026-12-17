@@ -187,7 +187,7 @@ void SdlWindow::RequestRepaint() {
   if (!sdl_window_) return;
 #ifdef __unix
   repaint_timer_canceler_.Reset(application_->SetImmediate([this] {
-    PaintEvent_.Raise(nullptr);
+    PaintEvent_.Raise();
     NativePaintEventArgs args{{{}, GetClientSize()}};
     Paint1Event_.Raise(args);
     renderer_->Present();
@@ -274,7 +274,7 @@ void SdlWindow::DoCreateWindow() {
 
   CruLogDebug(kLogTag, "SDL window created id {}.", sdl_window_id_);
 
-  CreateEvent_.Raise(nullptr);
+  CreateEvent_.Raise();
 
   if (!sdl_is_popup_ && !IsWayland()) {
     CheckSdlReturn(SDL_SetWindowParent(
@@ -303,7 +303,7 @@ void SdlWindow::DoCreateWindow() {
 void SdlWindow::DoCleanWindow() {
   assert(sdl_window_);
 
-  DestroyEvent_.Raise(nullptr);
+  DestroyEvent_.Raise();
 #ifdef __unix
   UnixOnDestroy();
 #endif

@@ -59,12 +59,12 @@ class CRU_UI_API ControlHost : public Object {
 
   bool IsInEventHandling();
 
-  CRU_DEFINE_EVENT(AfterLayout, std::nullptr_t)
+  CRU_DEFINE_EVENT(AfterLayout)
 
  private:
   std::unique_ptr<platform::gui::INativeWindow> CreateNativeWindow();
 
-  void OnNativeDestroy(std::nullptr_t);
+  void OnNativeDestroy();
   void OnNativePaint1(const cru::platform::gui::NativePaintEventArgs& args);
   void OnNativeResize(const Size& size);
   void OnNativeFocus(cru::platform::gui::FocusChangeType focus);
@@ -75,9 +75,9 @@ class CRU_UI_API ControlHost : public Object {
   void OnNativeMouseWheel(const platform::gui::NativeMouseWheelEventArgs& args);
   void OnNativeKeyDown(const platform::gui::NativeKeyEventArgs& args);
   void OnNativeKeyUp(const platform::gui::NativeKeyEventArgs& args);
-  void OnNativeCompositionStart(std::nullptr_t);
-  void OnNativeComposition(std::nullptr_t);
-  void OnNativeCompositionEnd(std::nullptr_t);
+  void OnNativeCompositionStart();
+  void OnNativeComposition();
+  void OnNativeCompositionEnd();
   void OnNativeText(const std::string& text);
 
   void DispatchFocusControlChangeEvent(Control* old_control,

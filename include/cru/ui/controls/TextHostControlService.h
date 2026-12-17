@@ -13,6 +13,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace cru::ui::render {
 class TextRenderObject;
@@ -105,7 +106,7 @@ class CRU_UI_API TextHostControlService : public Object {
   void Copy();
   void Paste();
 
-  IEvent<std::nullptr_t>* TextChangeEvent() { return &text_change_event_; }
+  IEvent<>* TextChangeEvent() { return &text_change_event_; }
 
   render::TextRenderObject* GetTextRenderObject();
   render::ScrollRenderObject* GetScrollRenderObject();
@@ -146,20 +147,21 @@ class CRU_UI_API TextHostControlService : public Object {
         std::bind(handler, this, std::placeholders::_1));
   }
 
-  template <typename TArgs>
-  void SetupOneHandler(
-      IEvent<TArgs>* (Control::*event)(),
-      void (TextHostControlService::*handler)(typename IEvent<TArgs>::Args)) {
+  template <typename... TArgs>
+  void SetupOneHandler(IEvent<TArgs...>* (Control::*event)(),
+                       void (TextHostControlService::*handler)(TArgs...)) {
     this->event_guard_ += (this->control_->*event)()->AddHandler(
-        std::bind(handler, this, std::placeholders::_1));
+        [this, handler](TArgs... args) {
+          (this->*handler)(std::forward<TArgs>(args)...);
+        });
   }
 
   void MouseMoveHandler(events::MouseEventArgs& args);
   void MouseDownHandler(events::MouseButtonEventArgs& args);
   void MouseUpHandler(events::MouseButtonEventArgs& args);
-  void CompositionStartHandler(std::nullptr_t args);
+  void CompositionStartHandler();
   void CompositionHandler(const platform::gui::CompositionText& args);
-  void CompositionEndHandler(std::nullptr_t args);
+  void CompositionEndHandler();
   void TextInputHandler(const std::string& args);
   void GainFocusHandler(events::FocusChangeEventArgs& args);
   void LoseFocusHandler(events::FocusChangeEventArgs& args);
@@ -179,7 +181,7 @@ class CRU_UI_API TextHostControlService : public Object {
   Control* control_;
   ITextHostControl* text_host_control_;
 
-  Event<std::nullptr_t> text_change_event_;
+  Event<> text_change_event_;
 
   EventHandlerRevokerListGuard event_guard_;
   EventHandlerRevokerListGuard input_method_context_event_guard_;

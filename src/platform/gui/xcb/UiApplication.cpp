@@ -31,7 +31,7 @@ XcbUiApplication::XcbUiApplication(
   this->CheckXcbConnectionError();
 
   event_loop_.SetPoll(xcb_get_file_descriptor(connection), POLLIN,
-                      [this](auto) { PollAllXEvents(); });
+                      [this](short) { PollAllXEvents(); });
   event_loop_.AfterEachRoundEvent()->AddSpyOnlyHandler(
       [this] { delete_later_pool_.Clean(); });
 

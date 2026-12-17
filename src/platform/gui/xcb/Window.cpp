@@ -291,7 +291,7 @@ void XcbWindow::RequestRepaint() {
   CruLogDebug(kLogTag, "{:#x} Repaint requested.", *xcb_window_);
   // TODO: true throttle
   repaint_canceler_.Reset(application_->SetImmediate([this] {
-    PaintEvent_.Raise(nullptr);
+    PaintEvent_.Raise();
     Paint1Event_.Raise({{{}, GetClientSize()}});
   }));
 }
@@ -379,7 +379,7 @@ xcb_window_t XcbWindow::DoCreateWindow() {
   cairo_surface_ =
       cairo_xcb_surface_create(connection, window, visual_type, width, height);
 
-  CreateEvent_.Raise(nullptr);
+  CreateEvent_.Raise();
   ResizeEvent_.Raise(current_size_);
   RequestRepaint();
 
@@ -393,7 +393,7 @@ void XcbWindow::HandleEvent(xcb_generic_event_t* event) {
       break;
     }
     case XCB_DESTROY_NOTIFY: {
-      DestroyEvent_.Raise(nullptr);
+      DestroyEvent_.Raise();
 
       cairo_surface_destroy(cairo_surface_);
       cairo_surface_ = nullptr;

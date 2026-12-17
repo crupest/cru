@@ -286,7 +286,7 @@ void TextHostControlService::SetText(std::string text, bool stop_composition) {
     CancelComposition();
   }
   SyncTextRenderObject();
-  text_change_event_.Raise(nullptr);
+  text_change_event_.Raise();
 }
 
 platform::gui::IInputMethodContext*
@@ -446,7 +446,7 @@ void TextHostControlService::ReplaceSelectedText(std::string_view text) {
   this->SetSelection(
       TextRange{selection.position + static_cast<Index>(text.size()), 0});
   SyncTextRenderObject();
-  text_change_event_.Raise(nullptr);
+  text_change_event_.Raise();
 }
 
 void TextHostControlService::DeleteTextToFromCaret(Index to_position) {
@@ -461,7 +461,7 @@ void TextHostControlService::DeleteTextToFromCaret(Index to_position) {
   this->string_break_iterator_.SetText(this->text_);
   this->SetSelection(TextRange{delete_range.position, 0});
   SyncTextRenderObject();
-  text_change_event_.Raise(nullptr);
+  text_change_event_.Raise();
 }
 
 void TextHostControlService::Cut() {
@@ -707,7 +707,7 @@ void TextHostControlService::MouseMoveHandler(events::MouseEventArgs& args) {
   }
 }
 
-void TextHostControlService::CompositionStartHandler(std::nullptr_t) {
+void TextHostControlService::CompositionStartHandler() {
   if (!enable_ || !editable_) return;
 
   composition_text_.reset();
@@ -725,7 +725,7 @@ void TextHostControlService::CompositionHandler(
   UpdateInputMethodPosition();
 }
 
-void TextHostControlService::CompositionEndHandler(std::nullptr_t) {
+void TextHostControlService::CompositionEndHandler() {
   composition_text_.reset();
   SyncTextRenderObject();
   ScrollToCaret();
@@ -764,7 +764,7 @@ void TextHostControlService::GainFocusHandler(
     auto host = control_->GetControlHost();
     if (host)
       input_method_context_event_guard_ += host->AfterLayoutEvent()->AddHandler(
-          [this](auto) { this->UpdateInputMethodPosition(); });
+          [this] { this->UpdateInputMethodPosition(); });
     UpdateInputMethodPosition();
     SetCaretVisible(true);
   }

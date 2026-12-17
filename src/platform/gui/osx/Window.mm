@@ -76,7 +76,7 @@ void OsxWindowPrivate::SetWindowRect(const Rect& rect) {
 }
 
 void OsxWindowPrivate::OnPaint(const Rect& rect) {
-  osx_window_->PaintEvent_.Raise(nullptr);
+  osx_window_->PaintEvent_.Raise();
   NativePaintEventArgs args(rect);
   osx_window_->Paint1Event_.Raise(args);
 }
@@ -117,7 +117,7 @@ void OsxWindowPrivate::OnKeyUp(KeyCode key, KeyModifier key_modifier) {
 }
 
 void OsxWindowPrivate::OnWindowWillClose() {
-  if (ns_window_) osx_window_->DestroyEvent_.Raise(nullptr);
+  if (ns_window_) osx_window_->DestroyEvent_.Raise();
   ns_window_ = nil;
   ns_view_ = nil;
   CGLayerRelease(draw_layer_);
@@ -262,7 +262,7 @@ void OsxWindowPrivate::CreateWindow() {
 
   draw_layer_ = CreateLayer(Convert(content_rect_.GetSize()));
 
-  osx_window_->CreateEvent_.Raise(nullptr);
+  osx_window_->CreateEvent_.Raise();
 
   osx_window_->RequestRepaint();
 }

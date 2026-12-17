@@ -129,9 +129,9 @@ struct CRU_PLATFORM_GUI_API INativeWindow : virtual IPlatformResource {
   // Remember to call EndDraw on return value and destroy it.
   virtual std::unique_ptr<graphics::IPainter> BeginPaint() = 0;
 
-  virtual IEvent<std::nullptr_t>* CreateEvent() = 0;
-  virtual IEvent<std::nullptr_t>* DestroyEvent() = 0;
-  virtual IEvent<std::nullptr_t>* PaintEvent() = 0;
+  virtual IEvent<>* CreateEvent() = 0;
+  virtual IEvent<>* DestroyEvent() = 0;
+  virtual IEvent<>* PaintEvent() = 0;
   virtual IEvent<const NativePaintEventArgs&>* Paint1Event();
 
   virtual IEvent<WindowVisibilityType>* VisibilityChangeEvent() = 0;
@@ -151,9 +151,9 @@ struct CRU_PLATFORM_GUI_API INativeWindow : virtual IPlatformResource {
 }  // namespace cru::platform::gui
 
 #define CRU_DEFINE_CRU_PLATFORM_GUI_I_NATIVE_WINDOW_OVERRIDE_EVENTS()     \
-  CRU_DEFINE_EVENT_OVERRIDE(Create, std::nullptr_t)                       \
-  CRU_DEFINE_EVENT_OVERRIDE(Destroy, std::nullptr_t)                      \
-  CRU_DEFINE_EVENT_OVERRIDE(Paint, std::nullptr_t)                        \
+  CRU_DEFINE_EVENT_OVERRIDE(Create)                                      \
+  CRU_DEFINE_EVENT_OVERRIDE(Destroy)                                     \
+  CRU_DEFINE_EVENT_OVERRIDE(Paint)                                       \
   CRU_DEFINE_EVENT_OVERRIDE(Paint1, const NativePaintEventArgs&)          \
   CRU_DEFINE_EVENT_OVERRIDE(VisibilityChange, WindowVisibilityType)       \
   CRU_DEFINE_EVENT_OVERRIDE(Resize, const Size&)                          \

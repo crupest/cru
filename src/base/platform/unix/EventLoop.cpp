@@ -34,7 +34,7 @@ int UnixEventLoop::Run() {
   while (!exit_code_) {
     int poll_timeout = -1;
     Guard after_each_round_event_guard(
-        [this] { AfterEachRoundEvent_.Raise(nullptr); });
+        [this] { AfterEachRoundEvent_.Raise(); });
 
     if (CheckPoll()) {
       continue;

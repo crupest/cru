@@ -93,8 +93,8 @@ void XcbXimInputMethodManager::DispatchCommit(xcb_xim_t *im, xcb_xic_t ic,
                                               std::string text) {
   CruLogDebug(kLogTag, "IC {} dispatch commit string: {}", ic, text);
   if (focus_context_) {
-    focus_context_->composition_event_.Raise(nullptr);
-    focus_context_->composition_end_event_.Raise(nullptr);
+    focus_context_->composition_event_.Raise();
+    focus_context_->composition_end_event_.Raise();
     focus_context_->text_event_.Raise(std::move(text));
   }
 }
@@ -192,15 +192,15 @@ CompositionText XcbXimInputMethodContext::GetCompositionText() {
   return composition_text_;
 }
 
-IEvent<std::nullptr_t> *XcbXimInputMethodContext::CompositionStartEvent() {
+IEvent<>* XcbXimInputMethodContext::CompositionStartEvent() {
   return &composition_start_event_;
 }
 
-IEvent<std::nullptr_t> *XcbXimInputMethodContext::CompositionEndEvent() {
+IEvent<>* XcbXimInputMethodContext::CompositionEndEvent() {
   return &composition_end_event_;
 }
 
-IEvent<std::nullptr_t> *XcbXimInputMethodContext::CompositionEvent() {
+IEvent<>* XcbXimInputMethodContext::CompositionEvent() {
   return &composition_event_;
 }
 

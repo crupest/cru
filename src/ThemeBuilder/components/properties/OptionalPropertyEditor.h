@@ -18,7 +18,7 @@ class OptionalPropertyEditor : public Editor, public LabeledMixin {
     check_box_.SetMargin({0, 0, 10, 0});
     container_.AddChild(editor_.GetRootControl());
 
-    editor_.ChangeEvent()->AddHandler([this](std::nullptr_t) {
+    editor_.ChangeEvent()->AddHandler([this] {
       if (IsEnabled()) {
         RaiseChangeEvent();
       }

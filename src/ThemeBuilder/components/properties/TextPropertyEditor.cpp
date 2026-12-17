@@ -2,7 +2,7 @@
 
 namespace cru::theme_builder::components::properties {
 TextPropertyEditor::TextPropertyEditor() {
-  editor_.TextChangeEvent()->AddHandler([this](std::nullptr_t) {
+  editor_.TextChangeEvent()->AddHandler([this] {
     auto text_view = editor_.GetTextView();
     std::string error_message;
     auto validation_result = Validate(text_view, &error_message);

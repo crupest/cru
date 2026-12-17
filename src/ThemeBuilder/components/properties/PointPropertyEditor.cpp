@@ -8,7 +8,7 @@ PointPropertyEditor::PointPropertyEditor() {
   container_.AddChild(&label_);
   container_.AddChild(&text_);
 
-  text_.TextChangeEvent()->AddHandler([this](std::nullptr_t) {
+  text_.TextChangeEvent()->AddHandler([this] {
     auto text = text_.GetText();
     auto* point_data_type =
         ui::datamodel::GetUiDataTypeRegistry()->GetDataType<ui::Point>();

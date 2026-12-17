@@ -106,7 +106,7 @@ class UnixEventLoop : public Object {
   void SetPoll(int fd, PollEvents events, PollHandler action);
   void RemovePoll(int fd);
 
-  CRU_DEFINE_EVENT(AfterEachRound, std::nullptr_t)
+  CRU_DEFINE_EVENT(AfterEachRound)
 
  private:
   bool CheckPoll();

@@ -68,9 +68,9 @@ class XcbXimInputMethodContext : public XcbResource,
   // method to prepare typing.
   void SetCandidateWindowPosition(const Point& point) override;
 
-  IEvent<std::nullptr_t>* CompositionStartEvent() override;
-  IEvent<std::nullptr_t>* CompositionEndEvent() override;
-  IEvent<std::nullptr_t>* CompositionEvent() override;
+  IEvent<>* CompositionStartEvent() override;
+  IEvent<>* CompositionEndEvent() override;
+  IEvent<>* CompositionEvent() override;
   IEvent<const std::string&>* TextEvent() override;
 
  private:
@@ -85,9 +85,9 @@ class XcbXimInputMethodContext : public XcbResource,
   std::optional<xcb_xic_t> ic_;
   CompositionText composition_text_;
 
-  Event<std::nullptr_t> composition_start_event_;
-  Event<std::nullptr_t> composition_end_event_;
-  Event<std::nullptr_t> composition_event_;
+  Event<> composition_start_event_;
+  Event<> composition_end_event_;
+  Event<> composition_event_;
   Event<const std::string&> text_event_;
 };
 }  // namespace cru::platform::gui::xcb

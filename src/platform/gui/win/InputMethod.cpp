@@ -212,15 +212,15 @@ void WinInputMethodContext::SetCandidateWindowPosition(const Point& point) {
                 "Failed to set input method candidate window position.");
 }
 
-IEvent<std::nullptr_t>* WinInputMethodContext::CompositionStartEvent() {
+IEvent<>* WinInputMethodContext::CompositionStartEvent() {
   return &composition_start_event_;
 }
 
-IEvent<std::nullptr_t>* WinInputMethodContext::CompositionEndEvent() {
+IEvent<>* WinInputMethodContext::CompositionEndEvent() {
   return &composition_end_event_;
 };
 
-IEvent<std::nullptr_t>* WinInputMethodContext::CompositionEvent() {
+IEvent<>* WinInputMethodContext::CompositionEvent() {
   return &composition_event_;
 }
 
@@ -251,7 +251,7 @@ void WinInputMethodContext::OnWindowNativeMessage(
       break;
     }
     case WM_IME_COMPOSITION: {
-      composition_event_.Raise(nullptr);
+      composition_event_.Raise();
       auto composition_text = GetCompositionText();
       CruLogDebug(kLogTag, "WM_IME_COMPOSITION composition text: {}",
                   composition_text.text);
@@ -263,12 +263,12 @@ void WinInputMethodContext::OnWindowNativeMessage(
     }
     case WM_IME_STARTCOMPOSITION: {
       CruLogDebug(kLogTag, "WM_IME_STARTCOMPOSITION received.");
-      composition_start_event_.Raise(nullptr);
+      composition_start_event_.Raise();
       break;
     }
     case WM_IME_ENDCOMPOSITION: {
       CruLogDebug(kLogTag, "WM_IME_ENDCOMPOSITION received.");
-      composition_end_event_.Raise(nullptr);
+      composition_end_event_.Raise();
       break;
     }
   }

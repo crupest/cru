@@ -36,11 +36,11 @@ class OsxInputMethodContext : public OsxGuiResource,
 
   void SetCandidateWindowPosition(const Point& point) override;
 
-  IEvent<std::nullptr_t>* CompositionStartEvent() override;
+  IEvent<>* CompositionStartEvent() override;
 
-  IEvent<std::nullptr_t>* CompositionEndEvent() override;
+  IEvent<>* CompositionEndEvent() override;
 
-  IEvent<std::nullptr_t>* CompositionEvent() override;
+  IEvent<>* CompositionEvent() override;
 
   IEvent<const std::string&>* TextEvent() override;
 

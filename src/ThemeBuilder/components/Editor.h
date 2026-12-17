@@ -9,17 +9,17 @@ class Editor : public ui::components::Component {
   ~Editor() override = default;
 
  public:
-  IEvent<std::nullptr_t>* ChangeEvent() { return &change_event_; }
+  IEvent<>* ChangeEvent() { return &change_event_; }
 
  protected:
   void RaiseChangeEvent();
   void SuppressNextChangeEvent();
-  void ConnectChangeEvent(IEvent<std::nullptr_t>* event);
+  void ConnectChangeEvent(IEvent<>* event);
   void ConnectChangeEvent(Editor* editor);
   void ConnectChangeEvent(Editor& editor) { ConnectChangeEvent(&editor); }
 
  private:
   bool suppress_next_change_event_ = false;
-  Event<std::nullptr_t> change_event_;
+  Event<> change_event_;
 };
 }  // namespace cru::theme_builder::components

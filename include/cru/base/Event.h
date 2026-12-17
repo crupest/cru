@@ -1,11 +1,13 @@
 #pragma once
 #include "Base.h"
+#include "Function.h"
 #include "Guard.h"
 #include "SelfResolvable.h"
 
 #include <algorithm>
 #include <cassert>
-#include <functional>
+#include <concepts>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -57,29 +59,50 @@ inline EventHandlerRevoker EventBase::CreateRevoker(EventHandlerToken token) {
 }
 
 struct IBaseEvent : public virtual Interface {
-  using SpyOnlyHandler = std::function<void()>;
+  using SpyOnlyHandler = Function<void()>;
   virtual EventHandlerRevoker AddSpyOnlyHandler(SpyOnlyHandler handler) = 0;
 };
 
-// Provides an interface of event.
-// IEvent only allow to add handler but not to raise the event. You may
-// want to create an Event object and expose IEvent only so users won't
-// be able to emit the event.
-template <typename TEventArgs>
+/**
+ * @brief Add-handler-only interface of Event.
+ *
+ * IEvent only allow to add handler but not to raise the event. You may
+ * want to create an Event object and expose IEvent only so users won't
+ * be able to emit the event.
+ */
+template <typename... Args>
 struct IEvent : virtual IBaseEvent {
-  using Args = TEventArgs;
-  using Handler = std::function<void(Args)>;
+  using Handler = Function<void(Args...)>;
   virtual EventHandlerRevoker AddHandler(Handler handler) = 0;
 };
 
-// A non-copyable non-movable Event class.
-// It stores a list of event handlers.
-template <typename TEventArgs>
-class Event : public EventBase, public IEvent<TEventArgs> {
-  using typename IEvent<TEventArgs>::Args;
-
+/**
+ * @brief Single-threaded Event.
+ *
+ * Can't be used across threads. Can't be destroyed during event raising.
+ *
+ * Handles handler revoking during event raising correctly.
+ *
+ * @section event_arguments Event arguments
+ *
+ * Event is multicast, so each argument is passed to every handler. R-value
+ * reference arguments are not allowed because multiple handlers can't share
+ * the same moved value. Non-reference arguments must be implicitly copy
+ * constructible, and each handler receives an independent copy.
+ *
+ * As a contract for event argument types:
+ * - Read-only large objects should be passed as `const T&`.
+ * - Objects that handlers are supposed to modify should be passed as `T&`.
+ * - Small cheap-to-copy objects such as `int`, enums or pointers should be
+ *   passed by value (`T`). The event copies the value for each handler, so
+ *   handlers can't observe mutations made by other handlers.
+ */
+template <typename... Args>
+  requires((... && (std::is_lvalue_reference_v<Args> ||
+                    std::convertible_to<const Args&, Args>)))
+class Event : public EventBase, public IEvent<Args...> {
   using typename IBaseEvent::SpyOnlyHandler;
-  using typename IEvent<TEventArgs>::Handler;
+  using typename IEvent<Args...>::Handler;
 
  private:
   struct HandlerData {
@@ -103,7 +126,7 @@ class Event : public EventBase, public IEvent<TEventArgs> {
   }
 
   EventHandlerRevoker AddSpyOnlyHandler(SpyOnlyHandler handler) override {
-    return AddHandler([handler = std::move(handler)](Args) { handler(); });
+    return AddHandler([handler = std::move(handler)](Args&&...) { handler(); });
   }
 
   EventHandlerRevoker AddHandler(Handler handler) override {
@@ -112,11 +135,13 @@ class Event : public EventBase, public IEvent<TEventArgs> {
     return CreateRevoker(token);
   }
 
-  void Raise(Args args) {
+  void Raise(Args... args) {
     ++recursive_raise_count_;
     for (const auto& data : handler_data_list_) {
       if (!data.pending_removal) {
-        data.handler(args);
+        // We must not forward here, which would move the value instead of
+        // copying it for each handler.
+        data.handler(args...);
       }
     }
     --recursive_raise_count_;
@@ -147,19 +172,19 @@ class Event : public EventBase, public IEvent<TEventArgs> {
   int recursive_raise_count_ = 0;
 };
 
-#define CRU_DEFINE_EVENT(name, arg_type) \
- private:                                \
-  ::cru::Event<arg_type> name##Event_;   \
-                                         \
- public:                                 \
-  ::cru::IEvent<arg_type>* name##Event() { return &name##Event_; }
+#define CRU_DEFINE_EVENT(name, ...)       \
+ private:                                 \
+  ::cru::Event<__VA_ARGS__> name##Event_; \
+                                          \
+ public:                                  \
+  ::cru::IEvent<__VA_ARGS__>* name##Event() { return &name##Event_; }
 
-#define CRU_DEFINE_EVENT_OVERRIDE(name, arg_type) \
- private:                                         \
-  ::cru::Event<arg_type> name##Event_;            \
-                                                  \
- public:                                          \
-  ::cru::IEvent<arg_type>* name##Event() override { return &name##Event_; }
+#define CRU_DEFINE_EVENT_OVERRIDE(name, ...) \
+ private:                                    \
+  ::cru::Event<__VA_ARGS__> name##Event_;    \
+                                             \
+ public:                                     \
+  ::cru::IEvent<__VA_ARGS__>* name##Event() override { return &name##Event_; }
 
 namespace details {
 struct EventHandlerRevokerCaller {

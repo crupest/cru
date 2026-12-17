@@ -23,7 +23,7 @@ ColorPropertyEditor::ColorPropertyEditor() {
   color_text_.SetText(color_.ToString());
   color_text_.SetMargin(ui::Thickness(10, 0, 0, 0));
 
-  color_text_.TextChangeEvent()->AddHandler([this](std::nullptr_t) {
+  color_text_.TextChangeEvent()->AddHandler([this] {
     auto text = color_text_.GetTextView();
     auto color = ui::Color::Parse(text);
     if (color) {

@@ -516,13 +516,13 @@ void WinNativeWindow::RecreateWindow() {
 void WinNativeWindow::OnCreateInternal() {
   CruLogDebug(kLogTag, "A native window is created, hwnd {}.",
               static_cast<void*>(GetWindowHandle()));
-  CreateEvent_.Raise(nullptr);
+  CreateEvent_.Raise();
 }
 
 void WinNativeWindow::OnDestroyInternal() {
   CruLogDebug(kLogTag, "A native window is destroying, hwnd {}.",
               static_cast<void*>(GetWindowHandle()));
-  DestroyEvent_.Raise(nullptr);
+  DestroyEvent_.Raise();
   hwnd_ = nullptr;
 
   if (application_->IsQuitOnAllWindowClosed() &&
@@ -535,7 +535,7 @@ void WinNativeWindow::OnDestroyInternal() {
 }
 
 void WinNativeWindow::OnPaintInternal() {
-  PaintEvent_.Raise(nullptr);
+  PaintEvent_.Raise();
   NativePaintEventArgs args;
   ::RECT rect;
   if (::GetUpdateRect(hwnd_, &rect, FALSE)) {

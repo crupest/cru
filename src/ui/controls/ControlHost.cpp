@@ -7,6 +7,7 @@
 #include "cru/ui/render/RenderObject.h"
 
 #include <cassert>
+#include <utility>
 
 namespace cru::ui::controls {
 ControlHost::ControlHost(Control* root_control)
@@ -37,11 +38,14 @@ platform::gui::INativeWindow* ControlHost::GetNativeWindow() {
 }
 
 namespace {
-template <typename T>
-inline void BindNativeEvent(
-    ControlHost* host, platform::gui::INativeWindow* native_window,
-    IEvent<T>* event, void (ControlHost::*handler)(typename IEvent<T>::Args)) {
-  event->AddHandler(std::bind(handler, host, std::placeholders::_1));
+template <typename... Args>
+inline void BindNativeEvent(ControlHost* host,
+                            platform::gui::INativeWindow* native_window,
+                            IEvent<Args...>* event,
+                            void (ControlHost::*handler)(Args...)) {
+  event->AddHandler([host, handler](Args... args) {
+    (host->*handler)(std::forward<Args>(args)...);
+  });
 }
 }  // namespace
 
@@ -189,7 +193,7 @@ void ControlHost::RelayoutWithSize(const Size& available_size,
   render_object->Layout(Point{});
   CruLogDebug(kLogTag, "A relayout is finished.");
 
-  AfterLayoutEvent_.Raise(nullptr);
+  AfterLayoutEvent_.Raise();
 
   ScheduleRepaint();
 }
@@ -263,7 +267,7 @@ void ControlHost::SetOverrideCursor(
 
 bool ControlHost::IsInEventHandling() { return event_handling_count_; }
 
-void ControlHost::OnNativeDestroy(std::nullptr_t) {
+void ControlHost::OnNativeDestroy() {
   auto old_hover = mouse_hover_control_;
   mouse_hover_control_ = nullptr;
   DispatchMouseHoverControlChangeEvent(old_hover, nullptr, {}, false, false);
@@ -363,12 +367,12 @@ void ControlHost::OnNativeKeyUp(const platform::gui::NativeKeyEventArgs& args) {
                 args.modifier);
 }
 
-void ControlHost::OnNativeCompositionStart(std::nullptr_t) {
+void ControlHost::OnNativeCompositionStart() {
   ime_composition_control_ = focus_control_;
-  ime_composition_control_->CompositionStartEvent_.Raise(nullptr);
+  ime_composition_control_->CompositionStartEvent_.Raise();
 }
 
-void ControlHost::OnNativeComposition(std::nullptr_t) {
+void ControlHost::OnNativeComposition() {
   auto input_method_context = native_window_->GetInputMethodContext();
   if (!ime_composition_control_) {
     CruLogWarn(kLogTag,
@@ -380,14 +384,14 @@ void ControlHost::OnNativeComposition(std::nullptr_t) {
       input_method_context->GetCompositionText());
 }
 
-void ControlHost::OnNativeCompositionEnd(std::nullptr_t) {
+void ControlHost::OnNativeCompositionEnd() {
   if (!ime_composition_control_) {
     CruLogWarn(kLogTag,
                "ime_composition_control_ is null in composition end event. "
                "It's handled gracefully but usually a logic bug.");
     return;
   }
-  ime_composition_control_->CompositionEndEvent_.Raise(nullptr);
+  ime_composition_control_->CompositionEndEvent_.Raise();
   ime_composition_control_ = nullptr;
 }
 
