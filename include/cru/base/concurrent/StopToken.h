@@ -33,6 +33,9 @@ class CRU_BASE_API StopTokenCleanupRevoker {
   std::weak_ptr<details::StopTokenState> state_;
 };
 
+/**
+ * Moved StopToken should never be used.
+ */
 class CRU_BASE_API StopToken {
   friend StopTokenSource;
 
@@ -41,6 +44,10 @@ class CRU_BASE_API StopToken {
 
  public:
   [[nodiscard]] bool IsStopRequested();
+
+  /**
+   * @see StopTokenSource::AddCleanup
+   */
   StopTokenCleanupRevoker AddCleanup(Function<void()> cleanup);
 
   bool IsValid() const;
@@ -52,6 +59,13 @@ class CRU_BASE_API StopToken {
   std::shared_ptr<details::StopTokenState> state_;
 };
 
+/**
+ * Moved StopTokenSource should never be used.
+ *
+ * Cleanup logic is different from std::stop_source:
+ * StopTokenSource::RequestStop will not run cleanup callbacks, and you must
+ * call StopTokenSource::RunCleanup manually to run them.
+ */
 class CRU_BASE_API StopTokenSource {
  public:
   StopTokenSource();
@@ -59,6 +73,14 @@ class CRU_BASE_API StopTokenSource {
   [[nodiscard]] bool IsStopRequested();
   bool RequestStop();
 
+  /**
+   * Add new cleanup callback during cleanup is allowed.
+   * StopTokenSource::RunCleanup will continue running cleanup callbacks until
+   * cleanup callbacks are cleared.
+   *
+   * However, whether cleanup callbacks added by other threads during cleanup
+   * will be called is not guaranteed and relies on locking.
+   */
   StopTokenCleanupRevoker AddCleanup(Function<void()> cleanup);
   void RunCleanup();
 

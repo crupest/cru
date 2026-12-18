@@ -16,6 +16,7 @@ StoppableThread& StoppableThread::operator=(StoppableThread&& other) noexcept {
 
     thread_ = std::move(other.thread_);
     stop_token_source_ = std::move(other.stop_token_source_);
+    started_ = other.started_;
     auto_stop_ = other.auto_stop_;
     auto_join_ = other.auto_join_;
   }

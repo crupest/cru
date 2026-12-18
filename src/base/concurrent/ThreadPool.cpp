@@ -45,11 +45,52 @@ auto ThreadPool::RegisterTaskType() -> TaskType {
 }
 
 ThreadPool::ThreadData::ThreadData(ThreadPool* thread_pool, bool is_core)
-    : thread_pool(thread_pool),
-      is_core(is_core),
-      is_waiting(false),
-      thread(is_core ? thread_pool->CreateCoreThread(this)
-                     : thread_pool->CreateNonCoreThread(this)) {}
+    : thread_pool(thread_pool), is_core(is_core), is_waiting(false), thread() {}
+
+void ThreadPool::ThreadData::Start() {
+  if (is_core) {
+    thread.Start([this](StopToken stop_token) {
+      while (true) {
+        std::optional<TaskData> task;
+        {
+          std::unique_lock lock(this->thread_pool->mutex_);
+          task = this->thread_pool->PopFrontTask();
+          if (!task) {
+            if (stop_token.IsStopRequested()) return;
+            this->is_waiting = true;
+            this->thread_pool->cv_.wait(lock);
+            this->is_waiting = false;
+            continue;
+          }
+        }
+        task->action();
+      }
+    });
+  } else {
+    thread.Start([this](StopToken stop_token) {
+      while (!stop_token.IsStopRequested()) {
+        std::optional<TaskData> task;
+        {
+          std::unique_lock lock(this->thread_pool->mutex_);
+          task = this->thread_pool->PopFrontTask();
+          if (!task) {
+            this->is_waiting = true;
+            const bool awakened = thread_pool->cv_.wait_for(
+                lock, this->thread_pool->thread_idle_timeout_,
+                [this, &stop_token] {
+                  return !this->thread_pool->tasks_.empty() ||
+                         stop_token.IsStopRequested();
+                });
+            this->is_waiting = false;
+            if (!awakened) return;
+            continue;
+          }
+        }
+        task->action();
+      }
+    });
+  }
+}
 
 ThreadPool::ThreadPool(const ThreadPoolOptions& options)
     : min_thread_(options.min_thread.value_or(GetDefaultMinThread())),
@@ -110,54 +151,17 @@ void ThreadPool::AddThread() {
     thread_data->is_stopped.test_and_set(std::memory_order_release);
   });
   threads_.push_back(std::move(ptr));
+  try {
+    threads_.back()->Start();
+  } catch (...) {
+    threads_.pop_back();
+    throw;
+  }
 }
 
 int ThreadPool::WaitingThreadCount() {
   return static_cast<int>(std::ranges::count_if(
       threads_, [](const auto& t) { return t->is_waiting; }));
-}
-
-StoppableThread ThreadPool::CreateCoreThread(ThreadData* thread_data) {
-  return StoppableThread([this, thread_data](StopToken stop_token) {
-    while (true) {
-      std::optional<TaskData> task;
-      {
-        std::unique_lock lock(mutex_);
-        task = PopFrontTask();
-        if (!task) {
-          if (stop_token.IsStopRequested()) return;
-          thread_data->is_waiting = true;
-          cv_.wait(lock);
-          thread_data->is_waiting = false;
-          continue;
-        }
-      }
-      task->action();
-    }
-  });
-}
-
-StoppableThread ThreadPool::CreateNonCoreThread(ThreadData* thread_data) {
-  return StoppableThread([this, thread_data](StopToken stop_token) {
-    while (!stop_token.IsStopRequested()) {
-      std::optional<TaskData> task;
-      {
-        std::unique_lock lock(mutex_);
-        task = PopFrontTask();
-        if (!task) {
-          thread_data->is_waiting = true;
-          const bool awakened =
-              cv_.wait_for(lock, thread_idle_timeout_, [this, &stop_token] {
-                return !tasks_.empty() || stop_token.IsStopRequested();
-              });
-          thread_data->is_waiting = false;
-          if (!awakened) return;
-          continue;
-        }
-      }
-      task->action();
-    }
-  });
 }
 
 void ThreadPool::EraseOneFromTaskTypeSet(TaskType type) {

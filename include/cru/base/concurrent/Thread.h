@@ -35,32 +35,23 @@ class CRU_BASE_API StoppableThread {
       return StopTokenPassing::kInvalid;
   }
 
+  template <typename F, typename... Args>
+  static inline constexpr bool IsValidThreadArgs =
+      !std::same_as<std::remove_cvref_t<F>, StoppableThread> &&
+      std::constructible_from<std::decay_t<F>, F> &&
+      (std::constructible_from<std::decay_t<Args>, Args> && ...) &&
+      DetectStopTokenPassing<F, Args...>() != StopTokenPassing::kInvalid;
+
  public:
   StoppableThread() noexcept = default;
 
   template <typename F, typename... Args>
-    requires(!std::same_as<std::remove_cvref_t<F>, StoppableThread> &&
-             std::constructible_from<std::decay_t<F>, F> &&
-             (std::constructible_from<std::decay_t<Args>, Args> && ...) &&
-             DetectStopTokenPassing<F, Args...>() != StopTokenPassing::kInvalid)
+    requires(IsValidThreadArgs<F, Args...>)
   explicit StoppableThread(F&& f, Args&&... args)
       : stop_token_source_(),
-        thread_(
-            [stop_source = stop_token_source_](
-                std::decay_t<F>&& f, std::decay_t<Args>&&... args) mutable {
-              Guard run_cleanup([&stop_source] { stop_source.RunCleanup(); });
-              auto stop_token = stop_source.CreateToken();
-              constexpr auto passing = DetectStopTokenPassing<F, Args...>();
-              if constexpr (passing == StopTokenPassing::kRvalueRef) {
-                std::invoke(std::move(f), std::move(stop_token),
-                            std::move(args)...);
-              } else if constexpr (passing == StopTokenPassing::kLvalueRef) {
-                std::invoke(std::move(f), stop_token, std::move(args)...);
-              } else {
-                std::invoke(std::move(f), std::move(args)...);
-              }
-            },
-            std::forward<F>(f), std::forward<Args>(args)...) {}
+        started_(true),
+        thread_(CreateThread(std::forward<F>(f), std::forward<Args>(args)...)) {
+  }
 
   CRU_DELETE_COPY(StoppableThread)
 
@@ -68,6 +59,18 @@ class CRU_BASE_API StoppableThread {
   StoppableThread& operator=(StoppableThread&& other) noexcept;
 
   ~StoppableThread();
+
+  /**
+   * Not thread-safe.
+   */
+  template <typename F, typename... Args>
+    requires(IsValidThreadArgs<F, Args...>)
+  void Start(F&& f, Args&&... args) {
+    CheckValid();
+    if (started_) throw Exception("Thread already started. Can't start again.");
+    thread_ = CreateThread(std::forward<F>(f), std::forward<Args>(args)...);
+    started_ = true;
+  }
 
   [[nodiscard]] bool IsStopRequested();
   void RequestStop();
@@ -84,10 +87,31 @@ class CRU_BASE_API StoppableThread {
  private:
   void CheckValid() const;
 
+  template <typename F, typename... Args>
+  CRU_ALWAYS_INLINE std::thread CreateThread(F&& f, Args&&... args) {
+    return std::thread(
+        [stop_source = stop_token_source_](
+            std::decay_t<F>&& f, std::decay_t<Args>&&... args) mutable {
+          Guard run_cleanup([&stop_source] { stop_source.RunCleanup(); });
+          auto stop_token = stop_source.CreateToken();
+          constexpr auto passing = DetectStopTokenPassing<F, Args...>();
+          if constexpr (passing == StopTokenPassing::kRvalueRef) {
+            std::invoke(std::move(f), std::move(stop_token),
+                        std::move(args)...);
+          } else if constexpr (passing == StopTokenPassing::kLvalueRef) {
+            std::invoke(std::move(f), stop_token, std::move(args)...);
+          } else {
+            std::invoke(std::move(f), std::move(args)...);
+          }
+        },
+        std::forward<F>(f), std::forward<Args>(args)...);
+  }
+
  private:
   bool auto_stop_ = true;
   bool auto_join_ = true;
   StopTokenSource stop_token_source_;
+  bool started_ = false;
   std::thread thread_;
 };
 }  // namespace cru::concurrent

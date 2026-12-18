@@ -65,6 +65,8 @@ class CRU_BASE_API ThreadPool : public Object {
 
     CRU_DELETE_COPY(ThreadData)
 
+    void Start();
+
     ThreadPool* thread_pool;
     bool is_core;
     bool is_waiting;
@@ -95,9 +97,6 @@ class CRU_BASE_API ThreadPool : public Object {
  private:
   void AddThread();
   int WaitingThreadCount();
-
-  StoppableThread CreateCoreThread(ThreadData* thread_data);
-  StoppableThread CreateNonCoreThread(ThreadData* thread_data);
 
   void EraseOneFromTaskTypeSet(TaskType type);
 

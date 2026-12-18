@@ -261,3 +261,118 @@ TEST_CASE("Default constructed StoppableThread has no worker",
   StoppableThread thread;
   REQUIRE_FALSE(thread.joinable());
 }
+
+TEST_CASE("StoppableThread::Start starts a default constructed worker",
+          "[concurrent][thread]") {
+  StoppableThread thread;
+  std::atomic<bool> started{false};
+  std::atomic<bool> token_valid{false};
+
+  thread.Start([&](StopToken token) {
+    token_valid.store(token.IsValid() && !token.IsStopRequested());
+    started.store(true);
+    while (!token.IsStopRequested()) std::this_thread::yield();
+  });
+
+  REQUIRE(thread.joinable());
+  WaitFor(started);
+  REQUIRE(started.load());
+  REQUIRE(token_valid.load());
+
+  thread.RequestStop();
+  thread.join();
+  REQUIRE_FALSE(thread.joinable());
+}
+
+TEST_CASE("StoppableThread::Start rejects starting twice",
+          "[concurrent][thread]") {
+  std::atomic<bool> started{false};
+  std::atomic<bool> finished{false};
+  std::atomic<bool> second_started{false};
+
+  StoppableThread thread([&](StopToken token) {
+    started.store(true);
+    while (!token.IsStopRequested()) std::this_thread::yield();
+    finished.store(true);
+  });
+  WaitFor(started);
+
+  REQUIRE_THROWS_AS(thread.Start([&] { second_started.store(true); }),
+                    cru::Exception);
+
+  thread.RequestStop();
+  thread.join();
+  REQUIRE(finished.load());
+  REQUIRE_FALSE(second_started.load());
+}
+
+TEST_CASE("StoppableThread::Start runs cleanups registered before start",
+          "[concurrent][thread]") {
+  StoppableThread thread;
+  std::atomic<int> cleaned{0};
+  std::atomic<bool> finished{false};
+
+  thread.AddCleanup([&] { cleaned.fetch_add(1, std::memory_order_relaxed); });
+  thread.Start([&] { finished.store(true); });
+  thread.join();
+
+  REQUIRE(finished.load());
+  REQUIRE(cleaned.load(std::memory_order_acquire) == 1);
+}
+
+TEST_CASE("StoppableThread move assignment updates started state",
+          "[concurrent][thread]") {
+  SECTION("moving a started thread into an unstarted one keeps it started") {
+    StoppableThread unstarted;
+    std::atomic<bool> started{false};
+    StoppableThread running([&](StopToken token) {
+      started.store(true);
+      while (!token.IsStopRequested()) std::this_thread::yield();
+    });
+    WaitFor(started);
+
+    unstarted = std::move(running);
+    REQUIRE(unstarted.joinable());
+    REQUIRE_FALSE(running.joinable());
+    REQUIRE_THROWS_AS(unstarted.Start([] {}), cru::Exception);
+
+    unstarted.RequestStop();
+    unstarted.join();
+  }
+
+  SECTION("moving an unstarted thread into a started one allows starting it") {
+    std::atomic<bool> old_finished{false};
+    StoppableThread running([&](StopToken token) {
+      while (!token.IsStopRequested()) std::this_thread::yield();
+      old_finished.store(true);
+    });
+    StoppableThread unstarted;
+
+    running = std::move(unstarted);
+    REQUIRE(old_finished.load());
+    REQUIRE_FALSE(running.joinable());
+
+    std::atomic<bool> new_finished{false};
+    running.Start([&] { new_finished.store(true); });
+    running.join();
+    REQUIRE(new_finished.load());
+  }
+}
+
+TEST_CASE("StoppableThread move construction preserves started state",
+          "[concurrent][thread]") {
+  std::atomic<bool> started{false};
+  StoppableThread original([&](StopToken token) {
+    started.store(true);
+    while (!token.IsStopRequested()) std::this_thread::yield();
+  });
+  WaitFor(started);
+
+  StoppableThread moved(std::move(original));
+  REQUIRE(moved.joinable());
+  REQUIRE_FALSE(original.joinable());
+  REQUIRE_THROWS_AS(moved.Start([] {}), cru::Exception);
+
+  moved.RequestStop();
+  moved.join();
+}
