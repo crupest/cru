@@ -116,9 +116,16 @@ class Function<R(Args...)> {
 
   Function(std::nullptr_t) noexcept {}
 
-  template <typename F>
-    requires(std::constructible_from<std::decay_t<F>, F> &&
-             std::is_invocable_r_v<R, std::decay_t<F>&, Args...>)
+  // Use enable_if instead of a requires-clause here: clang treats the
+  // recursive construction check as a self-dependent constraint error
+  // when an invocable class has a constructor taking Function (e.g. when
+  // instantiating std::optional for such a class).
+  template <
+      typename F,
+      std::enable_if_t<!std::same_as<std::decay_t<F>, Function> &&
+                           std::is_constructible_v<std::decay_t<F>, F> &&
+                           std::is_invocable_r_v<R, std::decay_t<F>&, Args...>,
+                       int> = 0>
   Function(F&& f) {
     using S = std::decay_t<F>;
     if constexpr ((std::is_pointer_v<S> &&
@@ -131,7 +138,6 @@ class Function<R(Args...)> {
 
   CRU_DELETE_COPY(Function)
   CRU_DEFAULT_MOVE(Function)
-  CRU_DEFAULT_DESTRUCTOR(Function)
 
   Function& operator=(std::nullptr_t) {
     storage_ptr_.reset();

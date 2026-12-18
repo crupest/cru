@@ -1,3 +1,5 @@
+# spellchecker: ignore utypes libicuuc fwasm Shlwapi
+
 add_library(CruBase
 	Base.cpp
 	Json.cpp
@@ -9,6 +11,7 @@ add_library(CruBase
 	concurrent/Rcu.cpp
 	concurrent/StopToken.cpp
 	concurrent/Thread.cpp
+	concurrent/ThreadPool.cpp
 	datamodel/DataType.cpp
 	datamodel/DataTypeRegistry.cpp
 	io/AutoReadStream.cpp
