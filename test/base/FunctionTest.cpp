@@ -40,6 +40,35 @@ struct RvalueQualifiedCallable {
   void operator()() && {}
 };
 
+struct QualifiedSample {
+  int ValueNoexcept(int x) noexcept { return x; }
+  int ConstValueNoexcept(int x) const noexcept { return x; }
+  int Lvalue(int x) & { return x; }
+  int ConstLvalue(int x) const& { return x; }
+  int LvalueNoexcept(int x) & noexcept { return x; }
+  int ConstLvalueNoexcept(int x) const& noexcept { return x; }
+  int Rvalue(int x) && { return x; }
+  int ConstRvalue(int x) const&& { return x; }
+  int RvalueNoexcept(int x) && noexcept { return x; }
+  int ConstRvalueNoexcept(int x) const&& noexcept { return x; }
+};
+
+struct MultiArgCallable {
+  int operator()(int x, double y) const { return x + static_cast<int>(y); }
+};
+
+struct NoexceptCallable {
+  int operator()(int x) noexcept { return x; }
+};
+
+struct LvalueQualifiedCallableWithArgs {
+  void operator()(int, double) & noexcept {}
+};
+
+struct RvalueQualifiedCallableWithArgs {
+  void operator()(int, double, int) && {}
+};
+
 }  // namespace
 
 static_assert(!std::is_copy_constructible_v<cru::Function<void()>>);
@@ -62,6 +91,105 @@ static_assert(
     std::is_same_v<cru::CallableSignature<LvalueQualifiedCallable>, void()>);
 static_assert(std::is_same_v<cru::CallableSignature<int (Sample::*)(int)>,
                              int(Sample&, int)>);
+
+TEST_CASE("MemberFunctionTraits should expose argument counts.",
+          "[function]") {
+  using IncrementTraits =
+      cru::MemberFunctionTraits<decltype(&Sample::Increment)>;
+  STATIC_REQUIRE(IncrementTraits::argument_count == 1);
+  STATIC_REQUIRE(IncrementTraits::object_argument_count == 2);
+
+  using GetTraits = cru::MemberFunctionTraits<decltype(&Sample::Get)>;
+  STATIC_REQUIRE(GetTraits::argument_count == 0);
+  STATIC_REQUIRE(GetTraits::object_argument_count == 1);
+
+  using ValueNoexceptTraits =
+      cru::MemberFunctionTraits<decltype(&QualifiedSample::ValueNoexcept)>;
+  STATIC_REQUIRE(ValueNoexceptTraits::argument_count == 1);
+  STATIC_REQUIRE(ValueNoexceptTraits::object_argument_count == 2);
+
+  using ConstValueNoexceptTraits =
+      cru::MemberFunctionTraits<decltype(&QualifiedSample::ConstValueNoexcept)>;
+  STATIC_REQUIRE(ConstValueNoexceptTraits::argument_count == 1);
+  STATIC_REQUIRE(ConstValueNoexceptTraits::object_argument_count == 2);
+
+  using LvalueTraits =
+      cru::MemberFunctionTraits<decltype(&QualifiedSample::Lvalue)>;
+  STATIC_REQUIRE(LvalueTraits::argument_count == 1);
+  STATIC_REQUIRE(LvalueTraits::object_argument_count == 2);
+
+  using ConstLvalueTraits =
+      cru::MemberFunctionTraits<decltype(&QualifiedSample::ConstLvalue)>;
+  STATIC_REQUIRE(ConstLvalueTraits::argument_count == 1);
+  STATIC_REQUIRE(ConstLvalueTraits::object_argument_count == 2);
+
+  using LvalueNoexceptTraits =
+      cru::MemberFunctionTraits<decltype(&QualifiedSample::LvalueNoexcept)>;
+  STATIC_REQUIRE(LvalueNoexceptTraits::argument_count == 1);
+  STATIC_REQUIRE(LvalueNoexceptTraits::object_argument_count == 2);
+
+  using ConstLvalueNoexceptTraits = cru::MemberFunctionTraits<
+      decltype(&QualifiedSample::ConstLvalueNoexcept)>;
+  STATIC_REQUIRE(ConstLvalueNoexceptTraits::argument_count == 1);
+  STATIC_REQUIRE(ConstLvalueNoexceptTraits::object_argument_count == 2);
+
+  using RvalueTraits =
+      cru::MemberFunctionTraits<decltype(&QualifiedSample::Rvalue)>;
+  STATIC_REQUIRE(RvalueTraits::argument_count == 1);
+  STATIC_REQUIRE(RvalueTraits::object_argument_count == 2);
+
+  using ConstRvalueTraits =
+      cru::MemberFunctionTraits<decltype(&QualifiedSample::ConstRvalue)>;
+  STATIC_REQUIRE(ConstRvalueTraits::argument_count == 1);
+  STATIC_REQUIRE(ConstRvalueTraits::object_argument_count == 2);
+
+  using RvalueNoexceptTraits =
+      cru::MemberFunctionTraits<decltype(&QualifiedSample::RvalueNoexcept)>;
+  STATIC_REQUIRE(RvalueNoexceptTraits::argument_count == 1);
+  STATIC_REQUIRE(RvalueNoexceptTraits::object_argument_count == 2);
+
+  using ConstRvalueNoexceptTraits = cru::MemberFunctionTraits<
+      decltype(&QualifiedSample::ConstRvalueNoexcept)>;
+  STATIC_REQUIRE(ConstRvalueNoexceptTraits::argument_count == 1);
+  STATIC_REQUIRE(ConstRvalueNoexceptTraits::object_argument_count == 2);
+}
+
+TEST_CASE("CallableTraits should expose argument counts.", "[function]") {
+  STATIC_REQUIRE(cru::CallableTraits<void()>::argument_count == 0);
+  STATIC_REQUIRE(cru::CallableTraits<void() noexcept>::argument_count == 0);
+  STATIC_REQUIRE(cru::CallableTraits<int(int, double)>::argument_count == 2);
+  STATIC_REQUIRE(
+      cru::CallableTraits<int(int, double) noexcept>::argument_count == 2);
+  STATIC_REQUIRE(cru::CallableTraits<void (*)()>::argument_count == 0);
+  STATIC_REQUIRE(
+      cru::CallableTraits<void (*)() noexcept>::argument_count == 0);
+  STATIC_REQUIRE(cru::CallableTraits<int (*)(int, double)>::argument_count ==
+                 2);
+  STATIC_REQUIRE(
+      cru::CallableTraits<int (*)(int, double) noexcept>::argument_count == 2);
+
+  STATIC_REQUIRE(cru::CallableTraits<MoveOnlyCallable>::argument_count == 0);
+  STATIC_REQUIRE(
+      cru::CallableTraits<LvalueQualifiedCallable>::argument_count == 0);
+  STATIC_REQUIRE(
+      cru::CallableTraits<RvalueQualifiedCallable>::argument_count == 0);
+  STATIC_REQUIRE(cru::CallableTraits<MultiArgCallable>::argument_count == 2);
+  STATIC_REQUIRE(cru::CallableTraits<NoexceptCallable>::argument_count == 1);
+  STATIC_REQUIRE(
+      cru::CallableTraits<LvalueQualifiedCallableWithArgs>::argument_count ==
+      2);
+  STATIC_REQUIRE(
+      cru::CallableTraits<RvalueQualifiedCallableWithArgs>::argument_count ==
+      3);
+
+  STATIC_REQUIRE(
+      cru::CallableTraits<decltype(&Sample::Increment)>::argument_count == 2);
+  STATIC_REQUIRE(
+      cru::CallableTraits<decltype(&Sample::Get)>::argument_count == 1);
+  STATIC_REQUIRE(cru::CallableTraits<decltype(
+                     &QualifiedSample::ConstRvalueNoexcept)>::argument_count ==
+                 2);
+}
 
 TEST_CASE("Function should be empty by default.", "[function]") {
   cru::Function<void()> function;

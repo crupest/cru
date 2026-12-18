@@ -13,12 +13,14 @@ namespace cru {
 template <typename T>
 struct MemberFunctionTraits {};
 
-#define CRU_DEFINE_MEMBER_FUNCTION_TRAITS(QUALIFIERS, OBJECT_TYPE) \
-  template <typename C, typename R, typename... Args>              \
-  struct MemberFunctionTraits<R (C::*)(Args...) QUALIFIERS> {      \
-    using Signature = R(Args...);                                  \
-    using ObjectSignature = R(OBJECT_TYPE, Args...);               \
-  };
+#define CRU_DEFINE_MEMBER_FUNCTION_TRAITS(QUALIFIERS, OBJECT_TYPE)           \
+  template <typename C, typename R, typename... Args>                        \
+  struct MemberFunctionTraits<R (C::*)(Args...) QUALIFIERS> {                \
+    using Signature = R(Args...);                                            \
+    using ObjectSignature = R(OBJECT_TYPE, Args...);                         \
+    static constexpr std::size_t argument_count = sizeof...(Args);           \
+    static constexpr std::size_t object_argument_count = argument_count + 1; \
+  };  // namespace cru
 
 CRU_DEFINE_MEMBER_FUNCTION_TRAITS(, C&)
 CRU_DEFINE_MEMBER_FUNCTION_TRAITS(const, const C&)
@@ -38,11 +40,12 @@ CRU_DEFINE_MEMBER_FUNCTION_TRAITS(const&& noexcept, const C&&)
 template <typename T>
 struct CallableTraits {};
 
-#define CRU_DEFINE_CALLABLE_TRAITS(POINTER, NOEXCEPT)  \
-  template <typename R, typename... Args>              \
-  struct CallableTraits<R POINTER(Args...) NOEXCEPT> { \
-    using Signature = R(Args...);                      \
-  };
+#define CRU_DEFINE_CALLABLE_TRAITS(POINTER, NOEXCEPT)              \
+  template <typename R, typename... Args>                          \
+  struct CallableTraits<R POINTER(Args...) NOEXCEPT> {             \
+    using Signature = R(Args...);                                  \
+    static constexpr std::size_t argument_count = sizeof...(Args); \
+  };  // namespace cru
 
 CRU_DEFINE_CALLABLE_TRAITS(, )
 CRU_DEFINE_CALLABLE_TRAITS(, noexcept)
@@ -60,6 +63,8 @@ template <typename T>
 struct CallableTraits<T> {
   using Signature =
       typename MemberFunctionTraits<decltype(&T::operator())>::Signature;
+  static constexpr std::size_t argument_count =
+      MemberFunctionTraits<decltype(&T::operator())>::argument_count;
 };
 
 // If T is a member pointer
@@ -67,6 +72,8 @@ template <typename T>
   requires requires { typename MemberFunctionTraits<T>::ObjectSignature; }
 struct CallableTraits<T> {
   using Signature = typename MemberFunctionTraits<T>::ObjectSignature;
+  static constexpr std::size_t argument_count =
+      MemberFunctionTraits<T>::object_argument_count;
 };
 
 template <typename T>
