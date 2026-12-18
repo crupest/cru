@@ -184,7 +184,7 @@ class RcuObject : public Object {
       : domain_(domain),
         deleter_(std::move(deleter)),
         clear_on_destroy_(clear_on_destroy) {
-    CheckArgumentNonNull(domain);
+    CRU_CHECK_ARG_NONNULL(domain);
   }
 
   ~RcuObject() override {

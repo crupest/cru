@@ -107,7 +107,7 @@ class CRU_BASE_API Exception : public std::exception {
   std::shared_ptr<std::exception> inner_;
 };
 
-#define CheckArgumentNonNull(arg)                          \
+#define CRU_CHECK_ARG_NONNULL(arg)                         \
   if (arg == nullptr) {                                    \
     throw Exception("Argument '" #arg "' can't be null."); \
   }  // namespace cru
@@ -118,7 +118,7 @@ class CRU_BASE_API Exception : public std::exception {
  * @param min The minimum value (inclusive).
  * @throws Exception if the argument value is less than the specified minimum.
  */
-#define CheckArgumentNoLessThan(arg, min)                                \
+#define CRU_CHECK_ARG_NO_LESS_THAN(arg, min)                             \
   if ((arg) < (min)) {                                                   \
     throw Exception("Argument '" #arg "' can't be less than " #min "."); \
   }
@@ -130,7 +130,7 @@ class CRU_BASE_API Exception : public std::exception {
  * @throws Exception if the argument value is greater than the specified
  * maximum.
  */
-#define CheckArgumentNoGreaterThan(arg, max)                                \
+#define CRU_CHECK_ARG_NO_GREATER_THAN(arg, max)                             \
   if ((arg) > (max)) {                                                      \
     throw Exception("Argument '" #arg "' can't be greater than " #max "."); \
   }
@@ -142,8 +142,7 @@ class CRU_BASE_API Exception : public std::exception {
  * @param max The maximum value (exclusive).
  * @throws Exception if the argument value is out of the specified range.
  */
-
-#define CheckArgumentRange(arg, min, max)                                  \
+#define CRU_CHECK_ARG_RANGE(arg, min, max)                                 \
   if ((arg) < (min) || (arg) >= (max)) {                                   \
     throw Exception("Argument '" #arg "' is out of range [" #min ", " #max \
                     ").");                                                 \

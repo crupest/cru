@@ -19,12 +19,12 @@ class LayoutRenderObject : public RenderObject {
 
  public:
   const ChildLayoutData& GetChildLayoutDataAt(Index position) {
-    CheckArgumentRange(position, 0, GetChildCount());
+    CRU_CHECK_ARG_RANGE(position, 0, GetChildCount());
     return layout_data_[position];
   }
 
   void SetChildLayoutDataAt(Index position, ChildLayoutData data) {
-    CheckArgumentRange(position, 0, GetChildCount());
+    CRU_CHECK_ARG_RANGE(position, 0, GetChildCount());
     layout_data_[position] = std::move(data);
     InvalidateLayout();
   }

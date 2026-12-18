@@ -150,7 +150,7 @@ const std::string& JsonValue::GetString() const {
 }
 
 void JsonValue::Set(const char* value) {
-  CheckArgumentNonNull(value);
+  CRU_CHECK_ARG_NONNULL(value);
   Set(std::string(value));
 }
 
@@ -195,13 +195,13 @@ const JsonValue& JsonValue::Get(std::string_view key) const {
 
 JsonValue& JsonValue::operator[](Index index) {
   auto& values = RequireArray();
-  CheckArgumentRange(index, 0, static_cast<Index>(values.size()));
+  CRU_CHECK_ARG_RANGE(index, 0, static_cast<Index>(values.size()));
   return values[index];
 }
 
 const JsonValue& JsonValue::operator[](Index index) const {
   const auto& values = RequireArray();
-  CheckArgumentRange(index, 0, static_cast<Index>(values.size()));
+  CRU_CHECK_ARG_RANGE(index, 0, static_cast<Index>(values.size()));
   return values[index];
 }
 
@@ -220,7 +220,7 @@ const JsonValue& JsonValue::operator[](std::string_view key) const {
 
 bool JsonValue::Set(Index index, JsonValue value) {
   auto& values = RequireArray();
-  CheckArgumentRange(index, 0, static_cast<Index>(values.size()));
+  CRU_CHECK_ARG_RANGE(index, 0, static_cast<Index>(values.size()));
   values[index] = std::move(value);
   return true;
 }
@@ -232,7 +232,7 @@ bool JsonValue::Set(std::string_view key, JsonValue value) {
 
 bool JsonValue::Insert(Index index, JsonValue value) {
   auto& values = RequireArray();
-  CheckArgumentRange(index, 0, static_cast<Index>(values.size()) + 1);
+  CRU_CHECK_ARG_RANGE(index, 0, static_cast<Index>(values.size()) + 1);
   values.insert(values.begin() + index, std::move(value));
   return true;
 }

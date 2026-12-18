@@ -41,14 +41,14 @@ Menu::~Menu() {
 }
 
 void Menu::AddItemAt(Component* item, Index index) {
-  CheckArgumentRange(index, 0, GetItemCount() + 1);
+  CRU_CHECK_ARG_RANGE(index, 0, GetItemCount() + 1);
 
   items_.insert(items_.cbegin() + index, item);
   container_.InsertChildAt(item->GetRootControl(), index);
 }
 
 Component* Menu::RemoveItemAt(Index index) {
-  CheckArgumentRange(index, 0, GetItemCount());
+  CRU_CHECK_ARG_RANGE(index, 0, GetItemCount());
 
   Component* item = items_[index];
 

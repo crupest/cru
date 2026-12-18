@@ -39,7 +39,7 @@ void StyleRuleSet::SetParent(std::shared_ptr<StyleRuleSet> parent) {
 }
 
 void StyleRuleSet::AddStyleRule(StyleRule rule, Index index) {
-  CheckArgumentRange(index, 0, GetSize() + 1);
+  CRU_CHECK_ARG_RANGE(index, 0, GetSize() + 1);
 
   rules_.insert(rules_.cbegin() + index, std::move(rule));
 
@@ -48,8 +48,8 @@ void StyleRuleSet::AddStyleRule(StyleRule rule, Index index) {
 
 void StyleRuleSet::RemoveStyleRule(Index index, Index count) {
   if (index == 0 && count == 0) return;
-  CheckArgumentRange(index, 0, GetSize());
-  CheckArgumentRange(count, 0, GetSize() - index + 1);
+  CRU_CHECK_ARG_RANGE(index, 0, GetSize());
+  CRU_CHECK_ARG_RANGE(count, 0, GetSize() - index + 1);
 
   rules_.erase(rules_.cbegin() + index, rules_.cbegin() + index + count);
 
@@ -57,7 +57,7 @@ void StyleRuleSet::RemoveStyleRule(Index index, Index count) {
 }
 
 void StyleRuleSet::SetStyleRule(Index index, StyleRule rule) {
-  CheckArgumentRange(index, 0, GetSize());
+  CRU_CHECK_ARG_RANGE(index, 0, GetSize());
   rules_[index] = std::move(rule);
   RaiseChangeEvent(model::ListChange::ItemSet(index));
 }

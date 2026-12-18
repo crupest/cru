@@ -94,7 +94,7 @@ class TreeObjectMixin {
 
  protected:
   void InsertChildAt(Self* child, Index index) {
-    CheckArgumentRange(index, 0, GetChildCount() + 1);
+    CRU_CHECK_ARG_RANGE(index, 0, GetChildCount() + 1);
     auto c = static_cast<TreeObjectMixin*>(child);
     if (c->parent_) {
       throw Exception("Control already has a parent.");
@@ -107,7 +107,7 @@ class TreeObjectMixin {
   }
 
   void RemoveChildAt(Index index) {
-    CheckArgumentRange(index, 0, GetChildCount());
+    CRU_CHECK_ARG_RANGE(index, 0, GetChildCount());
     auto child = children_[index];
     auto c = static_cast<TreeObjectMixin*>(child);
     children_.erase(children_.cbegin() + index);

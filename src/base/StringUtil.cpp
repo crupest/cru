@@ -424,7 +424,7 @@ void StringBreakIterator::SetText(std::string_view str) {
 }
 
 void StringBreakIterator::SetCurrentPosition(Index position) {
-  CheckArgumentRange(position, 0, str_.size() + 1);
+  CRU_CHECK_ARG_RANGE(position, 0, str_.size() + 1);
   utf8_position_ = position;
   utf16_position_ = Utf16IndexCodePointToCodeUnit(
       icu_str_.getBuffer(), icu_str_.length(),
