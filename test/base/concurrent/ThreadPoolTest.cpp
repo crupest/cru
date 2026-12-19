@@ -154,34 +154,34 @@ TEST_CASE("ThreadPool deduplicates queued tasks by type",
   REQUIRE(
       pool.QueueTask(
               [&executed] { executed.fetch_add(1, std::memory_order_relaxed); },
-              ThreadPool::QueueTaskOptions(type_a, true))
+              {.type = type_a, .deduplicate_for_type = true})
           .has_value());
   REQUIRE_FALSE(pool.QueueTask(
                         [&should_not_run] {
                           should_not_run.fetch_add(1,
                                                    std::memory_order_relaxed);
                         },
-                        ThreadPool::QueueTaskOptions(type_a, true))
+                        {.type = type_a, .deduplicate_for_type = true})
                     .has_value());
   REQUIRE(
       pool.QueueTask(
               [&executed] { executed.fetch_add(1, std::memory_order_relaxed); },
-              ThreadPool::QueueTaskOptions(type_b, true))
+              {.type = type_b, .deduplicate_for_type = true})
           .has_value());
   REQUIRE(
       pool.QueueTask(
               [&executed] { executed.fetch_add(1, std::memory_order_relaxed); },
-              ThreadPool::QueueTaskOptions(type_a, false))
+              {.type = type_a, .deduplicate_for_type = false})
           .has_value());
   REQUIRE(
       pool.QueueTask(
               [&executed] { executed.fetch_add(1, std::memory_order_relaxed); },
-              ThreadPool::QueueTaskOptions(-1, true))
+              {.type = -1, .deduplicate_for_type = true})
           .has_value());
   REQUIRE(
       pool.QueueTask(
               [&executed] { executed.fetch_add(1, std::memory_order_relaxed); },
-              ThreadPool::QueueTaskOptions(-1, true))
+              {.type = -1, .deduplicate_for_type = true})
           .has_value());
 
   release_blocker.store(true, std::memory_order_release);

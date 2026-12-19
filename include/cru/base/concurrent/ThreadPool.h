@@ -31,10 +31,19 @@ struct ThreadPoolOptions {
   }
 };
 
+using ThreadPoolTaskId = int;
+using ThreadPoolTaskType = int;
+
+struct ThreadPoolQueueTaskOptions {
+  ThreadPoolTaskType type = -1;
+  bool deduplicate_for_type = false;
+};
+
 class CRU_BASE_API ThreadPool : public Object {
  public:
-  using TaskId = int;
-  using TaskType = int;
+  using TaskId = ThreadPoolTaskId;
+  using TaskType = ThreadPoolTaskType;
+  using QueueTaskOptions = ThreadPoolQueueTaskOptions;
 
  private:
   static std::atomic_int default_min_thread;
@@ -75,22 +84,12 @@ class CRU_BASE_API ThreadPool : public Object {
   };
 
  public:
-  struct QueueTaskOptions {
-    QueueTaskOptions(TaskType type = -1, bool deduplicate_for_type = false)
-        : type(type), deduplicate_for_type(deduplicate_for_type) {}
-
-    TaskType type;
-    bool deduplicate_for_type;
-  };
-
- public:
   explicit ThreadPool(const ThreadPoolOptions& options = {});
 
   ~ThreadPool() override;
 
-  std::optional<TaskId> QueueTask(
-      Function<void()> action,
-      const QueueTaskOptions& options = QueueTaskOptions());
+  std::optional<TaskId> QueueTask(Function<void()> action,
+                                  const QueueTaskOptions& options = {});
 
   bool CancelTask(TaskId id);
 
