@@ -62,6 +62,8 @@ class CRU_BASE_API ThreadPool : public Object {
 
   static TaskType RegisterTaskType();
 
+  static ThreadPool* Default();
+
  private:
   struct TaskData {
     TaskId id;

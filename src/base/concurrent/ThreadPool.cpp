@@ -44,6 +44,11 @@ auto ThreadPool::RegisterTaskType() -> TaskType {
   return current_type.fetch_add(1, std::memory_order::acq_rel);
 }
 
+ThreadPool* ThreadPool::Default() {
+  static ThreadPool instance;
+  return &instance;
+}
+
 ThreadPool::ThreadData::ThreadData(ThreadPool* thread_pool, bool is_core)
     : thread_pool(thread_pool), is_core(is_core), is_waiting(false), thread() {}
 

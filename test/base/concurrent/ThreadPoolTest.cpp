@@ -239,6 +239,21 @@ TEST_CASE("ThreadPool default thread idle timeout is configurable",
   REQUIRE(ThreadPool::GetDefaultThreadIdleTimeout() == 1234ms);
 }
 
+TEST_CASE("ThreadPool::Default returns shared singleton",
+          "[concurrent][thread_pool]") {
+  ThreadPool* default_pool = ThreadPool::Default();
+  REQUIRE(default_pool != nullptr);
+  REQUIRE(ThreadPool::Default() == default_pool);
+
+  std::atomic<int> executed{0};
+  REQUIRE(default_pool->QueueTask([&executed] {
+                  executed.fetch_add(1, std::memory_order_relaxed);
+                })
+              .has_value());
+  REQUIRE(WaitUntil(
+      [&] { return executed.load(std::memory_order_acquire) == 1; }));
+}
+
 TEST_CASE("ThreadPool non-core threads use idle timeout",
           "[concurrent][thread_pool]") {
   SECTION("thread exits after timeout and pool still works") {
