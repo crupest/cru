@@ -2,11 +2,11 @@
 #pragma once
 
 #include "../Base.h"
+#include "../Function.h"
 
 #include <atomic>
 #include <cassert>
 #include <cstdint>
-#include <functional>
 #include <memory>
 #include <mutex>
 #include <utility>
@@ -98,7 +98,7 @@ struct RcuThreadEntry;
 class CRU_BASE_API RcuDomain : public Object {
  private:
   struct RetiredNode {
-    std::function<void()> cleanup;
+    Function<void()> cleanup;
     RetiredNode* next;
   };
 
@@ -120,7 +120,7 @@ class CRU_BASE_API RcuDomain : public Object {
   /**
    * cleanup must not throw.
    */
-  void Retire(std::function<void()> cleanup);
+  void Retire(Function<void()> cleanup);
   void Synchronize();
 
   void lock() { BeginRead(); }

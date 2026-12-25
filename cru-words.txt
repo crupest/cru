@@ -2,6 +2,7 @@ emscripten
 clangd
 asan
 IWYU
+TSAN
 
 pango
 

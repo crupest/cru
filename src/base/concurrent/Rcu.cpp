@@ -3,7 +3,6 @@
 
 #include <atomic>
 #include <cassert>
-#include <functional>
 #include <limits>
 #include <mutex>
 #include <thread>
@@ -297,7 +296,7 @@ void RcuDomain::EndRead() {
   entry->epoch_and_reader_count.store(value - 1, kReaderStoreOrder);
 }
 
-void RcuDomain::Retire(std::function<void()> cleanup) {
+void RcuDomain::Retire(Function<void()> cleanup) {
   RetiredNode* node = new RetiredNode{std::move(cleanup), nullptr};
   RetiredNode* old_head;
   do {
